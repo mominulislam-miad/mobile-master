@@ -139,7 +139,7 @@ export interface CartItem {
 
 export interface OrderItemRecord {
   id: string;
-  variantId: string;
+  variantId: string | null;
   productNameSnapshot: string;
   variantLabelSnapshot: string;
   unitPriceBdt: number;

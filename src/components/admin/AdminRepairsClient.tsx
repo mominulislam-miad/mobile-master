@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { STORE_CONFIG } from "@/config/store";
-import type { RepairBookingRecord, RepairStatus } from "@/types/store";
+import type { RepairBookingRecord, RepairStatus, RepairService } from "@/types/store";
 
 const REPAIR_STATUSES: RepairStatus[] = [
   "received",
@@ -16,10 +17,15 @@ const REPAIR_STATUSES: RepairStatus[] = [
 
 export function AdminRepairsClient({
   initialRepairs,
+  initialServices,
 }: {
   initialRepairs: RepairBookingRecord[];
+  initialServices: RepairService[];
 }) {
+  const router=useRouter();
   const [repairs, setRepairs] = useState<RepairBookingRecord[]>(initialRepairs);
+  const [services,setServices]=useState(initialServices);
+  const [feedback,setFeedback]=useState("");
 
   async function handleSaveRepair(
     id: string,
@@ -40,21 +46,51 @@ export function AdminRepairsClient({
       }),
     });
 
+    const data=await res.json();
     if (res.ok) {
-      const data = await res.json();
       setRepairs((prev) =>
         prev.map((r) =>
           r.id === id ? (data.repair as RepairBookingRecord) : r
         )
       );
-    }
+      router.refresh();
+    } else setFeedback(data.error??"Could not update booking.");
   }
 
+  async function saveService(e:React.FormEvent<HTMLFormElement>,service?:RepairService){e.preventDefault();const f=new FormData(e.currentTarget);const payload={...(service?{serviceId:service.id}:{}),deviceBrand:String(f.get("brand")),deviceModel:String(f.get("model")),issueType:String(f.get("issue")),estimatedPriceBdt:String(f.get("price")).trim()?Number(f.get("price")):null,isQuoteAfterDiagnosis:f.get("quote")==="on",turnaroundTime:String(f.get("turnaround")),warrantyDays:null,active:f.get("active")==="on"};const res=await fetch("/api/admin/repairs",{method:service?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await res.json();if(!res.ok){setFeedback(data.error??"Could not save service.");return;}setServices(prev=>service?prev.map(s=>s.id===service.id?data.service: s):[data.service,...prev]);setFeedback("Service saved.");router.refresh();}
+  async function deleteService(service:RepairService){const res=await fetch(`/api/admin/repairs?id=${encodeURIComponent(service.id)}`,{method:"DELETE"});const data=await res.json();if(!res.ok){setFeedback(data.error??"Could not delete service.");return;}setServices(prev=>prev.filter(s=>s.id!==service.id));setFeedback("Service deleted.");router.refresh();}
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
+      <section className="space-y-3 rounded-[16px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] p-5">
+        <h2 className="font-semibold">Repair & Unlock Services</h2>
+        <form onSubmit={e=>void saveService(e)} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <input name="brand" required placeholder="Device / service name" aria-label="Device or service name" className="rounded-lg border px-3 py-2 text-sm" />
+          <input name="model" required placeholder="Model" aria-label="Device model" className="rounded-lg border px-3 py-2 text-sm" />
+          <input name="issue" required placeholder="Repair / unlock service" aria-label="Service name" className="rounded-lg border px-3 py-2 text-sm" />
+          <input name="price" type="number" min="0" placeholder="Price BDT (blank = diagnosis)" aria-label="Price in BDT" className="rounded-lg border px-3 py-2 text-sm" />
+          <input name="turnaround" required placeholder="Turnaround time" aria-label="Turnaround time" className="rounded-lg border px-3 py-2 text-sm" />
+          <label className="inline-flex items-center gap-2 text-sm"><input name="quote" type="checkbox" /> Quote after diagnosis</label>
+          <label className="inline-flex items-center gap-2 text-sm"><input name="active" type="checkbox" defaultChecked /> Active</label>
+          <button className="rounded-lg bg-[var(--accent)] px-3 py-2 text-sm text-white">Add service</button>
+        </form>
+        {services.map(s=><form key={s.id} onSubmit={e=>void saveService(e,s)} className="grid gap-2 border-t pt-3 sm:grid-cols-2 lg:grid-cols-5">
+          <input name="brand" required defaultValue={s.deviceBrand} aria-label="Device or service name" className="rounded-lg border px-3 py-2 text-sm" />
+          <input name="model" required defaultValue={s.deviceModel} aria-label="Device model" className="rounded-lg border px-3 py-2 text-sm" />
+          <input name="issue" required defaultValue={s.issueType} aria-label="Service name" className="rounded-lg border px-3 py-2 text-sm" />
+          <input name="price" type="number" min="0" defaultValue={s.estimatedPriceBdt??""} aria-label="Price in BDT" className="rounded-lg border px-3 py-2 text-sm" />
+          <input name="turnaround" required defaultValue={s.turnaroundTime} aria-label="Turnaround time" className="rounded-lg border px-3 py-2 text-sm" />
+          <label className="inline-flex items-center gap-2 text-sm"><input name="quote" type="checkbox" defaultChecked={s.isQuoteAfterDiagnosis} /> Quote after diagnosis</label>
+          <label className="inline-flex items-center gap-2 text-sm"><input name="active" type="checkbox" defaultChecked={s.active} /> Active</label>
+          <button className="rounded-lg border px-3 py-2 text-sm">Save service</button><button type="button" onClick={()=>void deleteService(s)} className="rounded-lg border border-[var(--status-danger-border)] px-3 py-2 text-sm text-[var(--status-danger-text)]">Delete</button>
+        </form>)}
+      </section>
+      {feedback&&<p role="status" className="text-sm text-[var(--text-secondary)]">{feedback}</p>}
+      <h2 className="font-semibold">Customer repair bookings</h2>
       {repairs.map((repair) => (
         <RepairRow key={repair.id} repair={repair} onSave={handleSaveRepair} />
       ))}
+      {!repairs.length&&<p className="text-sm text-[var(--text-secondary)]">No repair bookings yet.</p>}
     </div>
   );
 }

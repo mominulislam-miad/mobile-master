@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
-import {
-  generateUnguessableRef,
-  getDemoRepairServices,
-  getDemoServerStore,
-} from "@/lib/server-store";
+import { generateUnguessableRef, getDemoRepairServices, getDemoServerStore } from "@/lib/server-store";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { bdPhoneSchema } from "@/lib/validation";
 import type {
   RepairBookingConfirmation,
@@ -28,8 +25,11 @@ export async function POST(request: Request) {
     const phoneParsed = bdPhoneSchema.safeParse(body.phone ?? "");
     const deviceBrand = (body.deviceBrand ?? "").trim();
     const deviceModel = (body.deviceModel ?? "").trim();
-    const issueType = body.issueType as RepairIssueType;
+    const issueType = (body.issueType ?? "") as RepairIssueType;
     const issueNotes = (body.issueNotes ?? "").trim();
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const configured = Boolean(supabaseUrl && supabaseAnonKey);
 
     if (customerName.length < 2 || customerName.length > 100) {
       return NextResponse.json(
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!ALLOWED_ISSUES.has(issueType)) {
+    if (!issueType || issueType.length > 80 || (!configured && !ALLOWED_ISSUES.has(issueType))) {
       return NextResponse.json(
         { error: "Please select a valid repair issue type." },
         { status: 400 }
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     }
 
     // Server-side lookup of repair estimate (never trust client-submitted price)
-    const matchedService = getDemoRepairServices().find(
+    let matchedService = getDemoRepairServices().find(
       (s) =>
         s.deviceBrand === deviceBrand &&
         s.deviceModel === deviceModel &&
@@ -75,40 +75,18 @@ export async function POST(request: Request) {
     const turnaroundTime =
       matchedService?.turnaroundTime ?? "Confirmed after inspection";
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    let isDemoMode = true;
+    let isDemoMode = !configured;
     const now = new Date().toISOString();
 
-    if (supabaseUrl && supabaseAnonKey) {
-      const insertRes = await fetch(`${supabaseUrl}/rest/v1/repair_bookings`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: supabaseAnonKey,
-          Authorization: `Bearer ${supabaseAnonKey}`,
-          Prefer: "return=minimal",
-        },
-        body: JSON.stringify({
-          ticket_number: ticketNumber,
-          customer_name: customerName,
-          phone,
-          device_brand: deviceBrand,
-          device_model: deviceModel,
-          issue_type: issueType,
-          issue_notes: issueNotes || null,
-          estimated_price_bdt: estimatedPriceBdt,
-          status: "received",
-        }),
-      });
-
-      if (!insertRes.ok) {
-        return NextResponse.json(
-          { error: "Could not save repair booking. Please try again." },
-          { status: 500 }
-        );
-      }
+    if (configured) {
+      const db = createSupabaseAdminClient();
+      const { data: service, error: serviceError } = await db.from("repair_services").select("estimated_price_bdt,is_quote_after_diagnosis,turnaround_time").eq("active", true).eq("device_brand", deviceBrand).eq("device_model", deviceModel).eq("issue_type", issueType).maybeSingle();
+      if (serviceError) throw serviceError;
+      if (!service) return NextResponse.json({ error:"That repair service is no longer available. Refresh the page and choose an active service." },{status:400});
+      matchedService = { estimatedPriceBdt:service.estimated_price_bdt, isQuoteAfterDiagnosis:service.is_quote_after_diagnosis, turnaroundTime:service.turnaround_time } as typeof matchedService;
+      const price = matchedService?.estimatedPriceBdt ?? null;
+      const { error } = await db.from("repair_bookings").insert({ ticket_number:ticketNumber, customer_name:customerName, phone, device_brand:deviceBrand, device_model:deviceModel, issue_type:issueType, issue_notes:issueNotes || null, estimated_price_bdt:price, status:"received" });
+      if (error) throw error;
       isDemoMode = false;
     } else {
       const store = getDemoServerStore();
@@ -146,10 +124,10 @@ export async function POST(request: Request) {
     };
 
     return NextResponse.json(confirmation, { status: 201 });
-  } catch {
+  } catch (error) {
     return NextResponse.json(
-      { error: "Invalid request payload." },
-      { status: 400 }
+      { error: error instanceof Error ? error.message : "Could not save repair booking." },
+      { status: 500 }
     );
   }
 }

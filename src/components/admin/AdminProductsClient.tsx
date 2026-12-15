@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import { useRouter } from "next/navigation";
 import { STORE_CONFIG } from "@/config/store";
 import type { Category, ProductWithDetails } from "@/types/store";
 
@@ -13,6 +14,7 @@ export function AdminProductsClient({
   initialProducts,
   categories,
 }: AdminProductsClientProps) {
+  const router = useRouter();
   const [products, setProducts] = useState<ProductWithDetails[]>(initialProducts);
   const [name, setName] = useState("");
   const [brand, setBrand] = useState("");
@@ -26,6 +28,9 @@ export function AdminProductsClient({
   const [stockQuantity, setStockQuantity] = useState("10");
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState("");
+  const [published, setPublished] = useState(true);
+  const [editing, setEditing] = useState<ProductWithDetails | null>(null);
 
   async function handleCreateProduct(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -46,6 +51,8 @@ export function AdminProductsClient({
           brand,
           categorySlug,
           compatibilityTags,
+          imageUrl,
+          published,
           variantLabel,
           sku,
           priceBdt: Number(priceBdt),
@@ -63,7 +70,9 @@ export function AdminProductsClient({
       setName("");
       setBrand("");
       setSku("");
+      setImageUrl("");
       setFeedback("Product created.");
+      router.refresh();
     } catch {
       setFeedback("Network error.");
     } finally {
@@ -80,12 +89,13 @@ export function AdminProductsClient({
         published: !product.published,
       }),
     });
+    const data = await res.json();
     if (res.ok) {
-      const data = await res.json();
       setProducts((prev) =>
         prev.map((p) => (p.id === product.id ? data.product : p))
       );
-    }
+      router.refresh();
+    } else setFeedback(data.error ?? "Could not update product.");
   }
 
   async function handleStockUpdate(
@@ -102,12 +112,26 @@ export function AdminProductsClient({
         stockQuantity: Math.max(0, stockQuantityValue),
       }),
     });
+    const data = await res.json();
     if (res.ok) {
-      const data = await res.json();
       setProducts((prev) =>
         prev.map((p) => (p.id === productId ? data.product : p))
       );
-    }
+      router.refresh();
+    } else setFeedback(data.error ?? "Could not update stock.");
+  }
+
+  async function saveEdit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); if (!editing) return;
+    const form=new FormData(e.currentTarget);
+    const firstVariant=editing.variants[0];
+    const payload={productId:editing.id,name:String(form.get("name")),brand:String(form.get("brand")),categorySlug:String(form.get("categorySlug")),description:String(form.get("description")),compatibilityTags:String(form.get("tags")).split(",").map(x=>x.trim()).filter(Boolean),imageUrl:String(form.get("imageUrl")),published:form.get("published")==="on",...(firstVariant?{variantId:firstVariant.id,variantLabel:String(form.get("variantLabel")??firstVariant.label),sku:String(form.get("sku")??firstVariant.sku),priceBdt:Number(form.get("priceBdt")??firstVariant.priceBdt),stockQuantity:Number(form.get("stockQuantity")??firstVariant.stockQuantity)}:{})};
+    const res=await fetch("/api/admin/products",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await res.json();
+    if(!res.ok){setFeedback(data.error??"Could not save product.");return;}
+    setProducts(prev=>prev.map(p=>p.id===editing.id?{...p,name:payload.name,brand:payload.brand,description:payload.description,compatibilityTags:payload.compatibilityTags,published:payload.published,categorySlug:payload.categorySlug,variants:p.variants.map((v,i)=>i? v:{...v,...(firstVariant?{label:payload.variantLabel,sku:payload.sku,priceBdt:payload.priceBdt,stockQuantity:payload.stockQuantity}:{})})}:p));setEditing(null);setFeedback("Product updated.");router.refresh();
+  }
+  async function deleteProduct(product:ProductWithDetails){
+    const res=await fetch(`/api/admin/products?id=${encodeURIComponent(product.id)}`,{method:"DELETE"});const data=await res.json();if(!res.ok){setFeedback(data.error??"Could not delete product.");return;}setProducts(prev=>data.archived?prev.map(p=>p.id===product.id?{...p,published:false}:p):prev.filter(p=>p.id!==product.id));setFeedback(data.message??"Product deleted.");router.refresh();
   }
 
   return (
@@ -129,6 +153,7 @@ export function AdminProductsClient({
             onChange={(e) => setName(e.target.value)}
             className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-2 text-sm"
           />
+          <input type="url" placeholder="Image URL (optional)" value={imageUrl} onChange={e=>setImageUrl(e.target.value)} className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-2 text-sm" />
           <input
             type="text"
             required
@@ -191,6 +216,7 @@ export function AdminProductsClient({
             className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-2 text-sm"
           />
         </div>
+        <label className="mt-3 inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={published} onChange={e=>setPublished(e.target.checked)} /> Published</label>
         <div className="mt-4 flex items-center gap-3">
           <button
             type="submit"
@@ -210,8 +236,8 @@ export function AdminProductsClient({
       {/* Product List */}
       <div className="space-y-3">
         {products.map((product) => (
+          <Fragment key={product.id}>
           <div
-            key={product.id}
             className="rounded-[16px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] p-5"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -231,6 +257,8 @@ export function AdminProductsClient({
               >
                 {product.published ? "Published (Archive)" : "Archived (Publish)"}
               </button>
+              <button type="button" onClick={()=>setEditing(product)} className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-1.5 text-xs">Edit</button>
+              <button type="button" onClick={()=>void deleteProduct(product)} className="rounded-[10px] border border-[var(--status-danger-border)] px-3 py-1.5 text-xs text-[var(--status-danger-text)]">Delete</button>
             </div>
 
             <div className="mt-4 divide-y divide-[var(--border-crisp)] border-t border-[var(--border-crisp)]">
@@ -291,6 +319,18 @@ export function AdminProductsClient({
               ))}
             </div>
           </div>
+          {editing?.id===product.id && <form onSubmit={saveEdit} className="mt-4 grid gap-3 rounded-xl bg-[var(--bg-page)] p-4 sm:grid-cols-2 lg:grid-cols-4">
+            <input name="name" required defaultValue={product.name} aria-label="Product title" className="rounded-lg border px-3 py-2 text-sm" />
+            <input name="brand" required defaultValue={product.brand} aria-label="Brand" className="rounded-lg border px-3 py-2 text-sm" />
+            <select name="categorySlug" defaultValue={product.categorySlug} aria-label="Category" className="rounded-lg border px-3 py-2 text-sm">{categories.map(c=><option key={c.id} value={c.slug}>{c.name}</option>)}</select>
+            <input name="tags" defaultValue={product.compatibilityTags.join(", ")} aria-label="Compatibility" className="rounded-lg border px-3 py-2 text-sm" />
+            <textarea name="description" defaultValue={product.description} aria-label="Description" className="rounded-lg border px-3 py-2 text-sm" />
+            <input name="imageUrl" defaultValue={product.images[0]?.storagePath.startsWith("http")?product.images[0].storagePath:""} aria-label="Image URL" className="rounded-lg border px-3 py-2 text-sm" />
+            {product.variants[0] && <><input name="variantLabel" defaultValue={product.variants[0].label} aria-label="Variant" className="rounded-lg border px-3 py-2 text-sm" /><input name="sku" defaultValue={product.variants[0].sku} aria-label="SKU" className="rounded-lg border px-3 py-2 text-sm" /><input name="priceBdt" type="number" min="0" defaultValue={product.variants[0].priceBdt} aria-label="Price BDT" className="rounded-lg border px-3 py-2 text-sm" /><input name="stockQuantity" type="number" min="0" defaultValue={product.variants[0].stockQuantity} aria-label="Stock" className="rounded-lg border px-3 py-2 text-sm" /></>}
+            <label className="inline-flex items-center gap-2 text-sm"><input name="published" type="checkbox" defaultChecked={product.published} /> Published</label>
+            <div className="flex gap-2"><button className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs text-white">Save</button><button type="button" onClick={()=>setEditing(null)} className="rounded-lg border px-3 py-2 text-xs">Cancel</button></div>
+          </form>}
+          </Fragment>
         ))}
       </div>
     </div>
