@@ -6,7 +6,7 @@
 - Keep the two primary customer paths (`Book Repair` and `Shop Accessories`) immediately reachable from the top navigation and homepage.
 
 ## Homepage flow
-1. **Announcement bar (optional, truthful)**: Short operational note (e.g., Cash on Delivery across Bangladesh / `[TO_BE_FILLED]` shop hours).
+1. **Announcement bar (optional, truthful)**: Short operational note (e.g., Cash on Delivery across Bangladesh / opening hours confirmed by the shop).
 2. **Header**: Clean `1px solid #D2D2D7` bottom border on `#FFFFFF` surface.
 3. **Hero section**: Split or clean dual-focus layout presenting **Mobile Repair Services** and **Mobile Accessories** side by side with clear, direct CTAs (`Book a Repair` primary, `Shop Accessories` secondary) and zero marketing fluff.
 4. **Quick Repair Estimator / Booking entry**: Interactive card (`#FFFFFF`, `1px solid #D2D2D7`) allowing users to pick Brand → Model → Issue (Display, Battery, Charging Port, Motherboard/IC, Water Damage) and immediately see estimated `৳` price, turnaround time, and a `Continue to Booking` CTA.
@@ -15,9 +15,9 @@
    - 4-column desktop / 2-column mobile grid of Featured Accessories.
 6. **Real Store Trust Bar (Repair Lab & Shop Trust)**:
    - May use the single intentional dark section (`#101114` background) or a clean bordered `#FFFFFF` strip.
-   - Highlights factual trust points only: Service warranty (`[TO_BE_FILLED]` days), tested/genuine parts policy, upfront diagnosis before board-level work, and physical shop address/hours (`[TO_BE_FILLED]`).
+   - Highlights factual trust points only: service warranty terms confirmed per repair, tested/genuine parts policy, upfront diagnosis before board-level work, and physical shop address and confirmed opening hours.
 7. **Track Repair / Order Shortcut & FAQ**: Quick entry to check Repair Ticket ID or Order Reference, plus concise answers on COD, turnaround time, and warranty.
-8. **Footer**: Shop name, physical address, phone/WhatsApp (`[TO_BE_FILLED]`), support hours, and links to Repair Warranty, Return/Refund, Delivery, Privacy, and Terms pages.
+8. **Footer**: Shop name, physical address, phone/WhatsApp (+880 1914 401965), support hours, and links to Repair Warranty, Return/Refund, Delivery, Privacy, and Terms pages.
 
 ## Accessory product cards
 Keep cards clean, scannable, and free of cluttered promotional badges (no "HOT", "BESTSELLER", or floating discount stickers):
@@ -69,7 +69,7 @@ Keep cards clean, scannable, and free of cluttered promotional badges (no "HOT",
 - Semantic headings (`h1`–`h3` in logical order)
 - Explicit `<label>` elements and `aria-describedby` for form errors
 - Full keyboard navigation (`Tab`, `Enter`, `Escape` for drawers/modals)
-- Visible `2px` `#0071E3` focus outlines
+- Visible `2px` `#D9231B` focus outlines
 - Minimum `4.5:1` text contrast
 - Meaningful `alt` text for all product and service images
 - Respect `prefers-reduced-motion`

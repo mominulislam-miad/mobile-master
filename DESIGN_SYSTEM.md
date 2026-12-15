@@ -22,8 +22,8 @@ Clean, high-contrast, trustworthy storefront and service hub for a **Mobile Repa
 - **Primary text**: `#1D1D1F`
 - **Secondary text**: `#6E6E73`
 - **Border (1px crisp)**: `#D2D2D7`
-- **Accent**: `#0071E3` (use sparingly for primary CTAs, active links, and focus rings)
-- **Accent hover**: `#0062C4`
+- **Accent**: `#D9231B` (use sparingly for primary CTAs, active links, and focus rings)
+- **Accent hover**: `#B91D17`
 
 ### Semantic colors
 - **Success**: `#248A45` (subtle tint `#EDF7F0`, border `#B8DEC3`)
@@ -86,7 +86,7 @@ Badges must be flat, compact, 1px-bordered pills (`4px 10px` padding, `12px` med
 
 ## Core components
 - Header / navigation + mobile drawer
-- Button (primary `#0071E3`, secondary `1px solid #D2D2D7`, text link)
+- Button (primary `#D9231B`, secondary `1px solid #D2D2D7`, text link)
 - Repair Estimator & Booking panel (brand/model/issue selector + price/turnaround readout)
 - Status Timeline & Status Badge (Repair & Order)
 - Accessory Product Card (clean image, title, compatibility tag, `৳` price, stock state)
@@ -101,7 +101,7 @@ Badges must be flat, compact, 1px-bordered pills (`4px 10px` padding, `12px` med
 - Authentic, clear photography; provide descriptive `alt` text on every image.
 
 ## Interaction & accessibility
-- Visible `2px` `#0071E3` focus ring on all interactive controls.
+- Visible `2px` `#D9231B` focus ring on all interactive controls.
 - Clear hover, active, disabled, loading, error, and success states.
 - Full keyboard navigation and `prefers-reduced-motion` support.
 - Mobile-first testing at `360px`, `390px`, `768px`, `1024px`, and `1440px`.

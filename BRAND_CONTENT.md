@@ -1,92 +1,89 @@
-# Brand & Content Worksheet
-
-Fill in all `[TO_BE_FILLED]` placeholders before launch. Do not publish placeholder values as real store data.
+# MOBILE MASTER — Brand & Content Guide
 
 ## 1. Store Identity
-- **Store name**: `[TO_BE_FILLED]`
-- **Short tagline**: `[TO_BE_FILLED]` (e.g., Trusted Mobile Repair & Original Accessories in Bangladesh)
-- **Logo file**: `[TO_BE_FILLED]`
-- **Domain**: `[TO_BE_FILLED]`
-- **Main contact phone**: `[TO_BE_FILLED]`
-- **WhatsApp number**: `[TO_BE_FILLED]`
-- **Email**: `[TO_BE_FILLED]`
-- **Shop address**: `[TO_BE_FILLED]`
-- **Service & support hours**: `[TO_BE_FILLED]` (e.g., Saturday–Thursday, 10:00 AM – 8:00 PM)
-- **Currency**: BDT (`৳`)
+- **Store name:** MOBILE MASTER
+- **Tagline:** Your phone, we care
+- **Owner:** MD Shohidul Islam Emon
+- **Logo:** `public/logo.png` (source artwork supplied as `public/IMG_0555.PNG`)
+- **Domain:** Not supplied; configure the production domain before launch.
+- **Phone / WhatsApp:** +880 1914 401965
+- **Email:** mobilemasters407@gmail.com
+- **Address:** Goalkhali Bus Stand, Khalishpur, Khulna, Bangladesh
+- **Currency:** BDT (`৳`)
+- **Core services:** Mobile Repair, Phone Unlock, Accessories
 
-## 2. Brand Voice & Tone
-- [x] Practical, grounded, and trustworthy (no exaggerated marketing claims)
-- [x] Clear and transparent on pricing, diagnosis, and compatibility
-- [ ] English-first (with simple, everyday Bangladeshi retail terms)
-- [ ] Bangla-first / Bilingual (`[TO_BE_FILLED]`)
+## 2. Brand Voice
+Practical, clear, respectful, and trustworthy. Do not promise a repair result, unlock eligibility, stock, warranty, or turnaround until checked by the shop. Use simple English and familiar Bangladeshi retail terminology; add Bangla copy where appropriate.
 
-## 3. Colors (Refer to `DESIGN_SYSTEM.md` for tokens)
-- **Primary**: `[TO_BE_FILLED]`
-- **Secondary**: `[TO_BE_FILLED]`
-- **Accent**: `[TO_BE_FILLED]`
-- **Background**: `[TO_BE_FILLED]`
-- **Dark mode**: `[TO_BE_FILLED]`
+## 3. Visual Identity
+- **Brand red:** `#D9231B`
+- **Charcoal:** `#1D1D1F`
+- **Page background:** `#F5F5F7`
+- **Surface:** `#FFFFFF`
+- **Secondary text:** `#6E6E73`
+- **Border:** `#D2D2D7`
+- Keep the interface light, minimal, and spacious. Use red selectively for primary actions and important labels. Avoid neon, gradients, and clutter.
 
-## 4. Homepage & Navigation Copy
-- **Primary navigation**: Repair Services | Accessories | Track Repair | Track Order | Contact
-- **Homepage hero headline**: Reliable Mobile Repair & Tested Accessories
-- **Homepage subheadline**: Get upfront repair estimates, track your phone repair step by step, and order compatible accessories with Cash on Delivery across Bangladesh.
-- **Primary CTA (Repair)**: Check Repair Estimate / Book a Repair
-- **Secondary CTA (Accessories)**: Browse Accessories
-- **Quick utility CTA**: Track Repair Status
+## 4. Homepage & Navigation
+- **Navigation:** Mobile Repair | Phone Unlock | Accessories | Track Repair / Order | Contact
+- **Hero headline:** Mobile Repair, Phone Unlock & Accessories
+- **Hero support copy:** Your phone, we care. Visit MOBILE MASTER in Khalishpur for mobile repair, phone unlocking, and phone accessories.
+- **Primary action:** Mobile Repair
+- **Secondary action:** Browse Accessories
+- **Unlock action:** Ask about Country, FRP, and Network Unlock on WhatsApp
 
-## 5. Mobile Repair Services Content
-### Supported Brands
-- `[TO_BE_FILLED]` (e.g., Apple iPhone, Samsung, Xiaomi, Vivo, Oppo, Realme, OnePlus)
+## 5. Services
+### Mobile Repair
+- Display Replacement — cracked display, touch faults, lines, or blank screen.
+- Battery Replacement — fast drain, battery swelling, or poor battery performance.
+- Charging Port Repair — loose connection, slow charging, or no charging response.
+- Motherboard / IC Repair — board-level faults; final quote only after diagnosis.
 
-### Core Repair Categories & Copy
-| Issue Category | Customer-Facing Description | Price (BDT ৳) | Turnaround Time | Warranty |
-| :--- | :--- | :--- | :--- | :--- |
-| **Display / Screen** | Cracked glass, dead touch, lines, or black screen replacement. | `[TO_BE_FILLED]` | `[TO_BE_FILLED]` | `[TO_BE_FILLED]` days |
-| **Battery** | Fast draining, swollen battery, or battery health replacement. | `[TO_BE_FILLED]` | `[TO_BE_FILLED]` | `[TO_BE_FILLED]` days |
-| **Charging Port** | Loose cable connection, slow charging, or no charging response. | `[TO_BE_FILLED]` | `[TO_BE_FILLED]` | `[TO_BE_FILLED]` days |
-| **Motherboard / IC** | No power, boot loop, network/charging IC, or board-level repair. | Quote after diagnosis | `[TO_BE_FILLED]` | `[TO_BE_FILLED]` days |
-| **Water Damage** | Liquid spill cleaning, ultrasonic drying, and component check. | Quote after diagnosis | `[TO_BE_FILLED]` | `[TO_BE_FILLED]` |
+### Phone Unlock
+- Country / Region Unlock
+- FRP Lock Service
+- Carrier / Network Unlock
 
-### Repair Process Steps (Shown on Repair Page)
-1. **Select Device & Issue**: Pick your phone brand, model, and problem to see an estimated cost and time.
-2. **Book & Drop Off**: Submit your request online and bring your phone to `[TO_BE_FILLED]` (or use pickup if offered).
-3. **Diagnosis & Confirmation**: For board-level or liquid damage, our technician confirms the final cost in BDT (`৳`) before starting work.
-4. **Track & Collect**: Follow live repair updates with your Ticket ID and pay after testing your device.
+Unlock requests require device and eligibility checks. The shop must verify lawful ownership and carrier/device eligibility before accepting work. Availability, price, and turnaround are confirmed case by case.
 
-### Repair Status Labels
-- `Received` — Device checked in at the service desk.
-- `Diagnosing` — Technician is inspecting the fault.
-- `Waiting for Parts` — Required component is being arranged.
-- `In Repair` — Repair work is currently underway.
-- `Ready for Pickup/Delivery` — Tested and ready for collection.
-- `Completed` — Handed over to customer.
-- `Cancelled` — Request cancelled before repair.
+### Starter price and turnaround guide
+These are indicative starter estimates in the database, not a binding public price list. Confirm device model, part quality, fault, and current availability with the shop before quoting.
 
-## 6. Mobile Accessories E-commerce Content
-### Core Categories
-- **Cases & Covers**: Shockproof, MagSafe, silicone, and slim protective cases.
-- **Chargers & Adapters**: Fast wall chargers (PD / GaN / PPS) and car chargers.
-- **Cables**: USB-C to USB-C, USB-C to Lightning, and braided charging/data cables.
-- **Power Banks**: Compact and high-capacity portable chargers.
-- **Audio**: Wired earphones, TWS earbuds, and audio adapters.
-- **Screen Protectors**: Tempered glass, matte, and privacy protectors.
+| Service | Starter estimate | Indicative turnaround |
+|---|---:|---|
+| iPhone 13 Display Replacement | ৳8,500 | 3–5 hours |
+| iPhone 13 Battery Replacement | ৳3,500 | 1–2 hours |
+| iPhone 13 Charging Port Repair | ৳2,500 | 2–4 hours |
+| iPhone 13 Motherboard / IC Repair | Diagnosis first | 1–3 working days after diagnosis |
+| Samsung Galaxy A-series Display Replacement | ৳4,500 | 3–6 hours |
+| Samsung Galaxy A-series Battery Replacement | ৳2,200 | 1–2 hours |
+| Xiaomi Redmi Note 13 Charging Port Repair | ৳1,500 | 2–4 hours |
+| Country / Region Unlock | From ৳1,200; final quote after eligibility check | 1–3 working days after check |
+| FRP Lock Service | From ৳1,000; final quote after eligibility check | Same day to 2 working days after check |
+| Carrier / Network Unlock | From ৳1,500; final quote after eligibility check | 1–5 working days after check |
 
-### Compatibility & Product Info Standards
-- Every accessory listing should clearly display:
-  - **Device Compatibility Tags** (e.g., `iPhone 15 Series`, `USB-C Android`, `MagSafe`, `Universal`)
-  - **Price in BDT (`৳`)** (`[TO_BE_FILLED]` per SKU)
-  - **Stock Status** (In Stock / Out of Stock)
-  - **Warranty / Replacement Terms** (`[TO_BE_FILLED]` days)
-  - **Payment**: Cash on Delivery (COD) available nationwide (`[TO_BE_FILLED]` delivery zones)
+Prices and times are starter estimates and must be confirmed by the shop. The current schema does not have a dedicated unlock service type; unlock rows are stored using `issue_type = 'Other'` with `device_brand = 'Phone Unlock'` and the service name in `device_model`.
 
-## 7. Store Policies & Trust Pages
-- **About the shop**: `[TO_BE_FILLED]` — Practical overview of technician experience, shop location, and focus on honest diagnostics and tested accessories.
-- **Repair warranty policy**: `[TO_BE_FILLED]` days service warranty on replaced parts (excluding physical impact, liquid damage, or tampering after handover).
-- **Accessory return / replacement policy**: `[TO_BE_FILLED]` days replacement/return window for manufacturing defects or wrong item delivered, with original packaging intact.
-- **Delivery policy**:
-  - Inside `[TO_BE_FILLED]` (e.g., Dhaka): `[TO_BE_FILLED]` BDT, `[TO_BE_FILLED]` estimated delivery time.
-  - Outside `[TO_BE_FILLED]` (Nationwide): `[TO_BE_FILLED]` BDT, `[TO_BE_FILLED]` estimated delivery time.
-  - Payment method: Cash on Delivery (COD).
-- **Privacy policy**: `[TO_BE_FILLED]` — Customer phone numbers and addresses are used only for repair updates, order delivery, and support.
-- **Terms & conditions**: `[TO_BE_FILLED]`
+## 6. Accessories Starter Catalogue
+Starter database products and quantities are sample opening data, not confirmation of current physical inventory. Confirm exact model compatibility, stock, and selling price before publishing or fulfilling orders.
+
+- 20W USB-C PD Wall Charger — compatible USB-C phones; sample stock 12; ৳850.
+- USB-C to USB-C Braided Cable — sample stock 20; ৳250.
+- Clear Protective Phone Case — iPhone 13 fit; sample stock 8; ৳350.
+- Tempered Glass Screen Protector — Samsung Galaxy A-series fit; sample stock 15; ৳180.
+- USB-C Wired Earphones — compatible USB-C audio devices; sample stock 10; ৳450.
+
+## 7. Shop Operations & Customer Information
+- **Physical location:** Goalkhali Bus Stand, Khalishpur, Khulna, Bangladesh.
+- **Opening hours:** Contact the shop to confirm current hours.
+- **Delivery charges and times:** Confirm at checkout based on destination and courier availability; no fixed fee or delivery promise has been supplied.
+- **Repair warranty and accessory replacement period:** Confirm with the shop for the specific service/product before purchase. Do not advertise a fixed warranty duration until approved by the owner.
+- **Payment:** The existing storefront supports Cash on Delivery for accessory orders. Confirm availability and terms before placing an order.
+- **Support:** +880 1914 401965 / WhatsApp +880 1914 401965 / mobilemasters407@gmail.com
+
+## 8. Repair Customer Journey
+1. Contact MOBILE MASTER with the phone brand, exact model, and issue.
+2. Confirm whether the service is available and the estimated price/time.
+3. Visit the shop at Goalkhali Bus Stand, Khalishpur, Khulna.
+4. For complex board-level repairs or unlock requests, wait for diagnosis/eligibility checks and a confirmed quote.
+5. Keep the repair ticket reference for status follow-up.

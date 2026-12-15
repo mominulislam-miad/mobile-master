@@ -28,7 +28,7 @@ Use migrations and foreign keys. Prices are stored in integer BDT (`৳`) to avo
 - `brand` (TEXT)
 - `description` (TEXT)
 - `compatibility_tags` (TEXT[] — e.g. `['iPhone 15 Pro', 'MagSafe', 'USB-C']`)
-- `warranty_text` (TEXT — verified terms or `[TO_BE_FILLED]`)
+- `warranty_text` (TEXT — verified warranty terms confirmed by the shop)
 - `published` (BOOLEAN)
 - `featured` (BOOLEAN)
 - `created_at`, `updated_at`

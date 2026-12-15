@@ -79,7 +79,7 @@ Smartphone users in Bangladesh often face unclear repair pricing, unpredictable 
 
 ### Content & Trust Pages
 - About, Contact/Locations, Repair Warranty Policy, Accessory Return/Refund Policy, Delivery Policy, FAQ, Privacy, and Terms pages.
-- Store-specific details (Store Name, Address, Phone/WhatsApp, Exact Prices, Warranty Days) must be clearly marked as `[TO_BE_FILLED]` until supplied by the store owner.
+- Store identity and contact details use MOBILE MASTER information. Exact hours, warranty periods, repair pricing, delivery charges, and physical inventory must be confirmed by the owner before launch.
 
 ## Acceptance criteria
 - Repair booking validates required device, issue, and phone fields and generates a trackable Repair Ticket ID.

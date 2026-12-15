@@ -12,13 +12,13 @@ Store staff and technicians manage repair tickets, status updates, accessory pro
 - Market: Bangladesh
 - Currency: BDT (৳)
 - Core pillars:
-  - **Mobile Repair Services**: Multi-brand smartphone repairs (e.g., Apple iPhone, Samsung, Xiaomi, Vivo, Oppo, Realme, OnePlus, etc. — exact supported list `[TO_BE_FILLED]`).
+  - **Mobile Repair Services**: Multi-brand smartphone repairs (e.g., Apple iPhone, Samsung, Xiaomi, Vivo, Oppo, Realme, OnePlus, etc. — supported models and brands confirmed case by case with MOBILE MASTER).
   - **Mobile Accessories**: Cases, Chargers, Cables, Power Banks, Audio, Screen Protectors with device compatibility tags.
 - Repair pricing & turnaround: Shown as realistic estimates; complex issues (e.g., Motherboard/IC, Water Damage) note that final pricing is confirmed after physical diagnosis.
-- Delivery & service logistics: Bangladesh-wide courier delivery for accessories; walk-in / drop-off (and optional pickup/courier repair if offered) for repairs — exact zones and fees `[TO_BE_FILLED]`.
+- Delivery & service logistics: Bangladesh-wide courier delivery for accessories; walk-in / drop-off (and optional pickup/courier repair if offered) for repairs — delivery availability, zones, and fees confirmed at checkout.
 - Initial payment options: Cash on Delivery (COD) for accessory orders and Pay at Shop / COD for repairs. Online payment gateways (bKash/Nagad/SSLCommerz) may be added after merchant setup and verification.
 - Checkout & booking model: Guest Checkout + Guest Repair Booking for MVP (no account required).
-- Store name, logo, domain, phone, WhatsApp, physical address, exact repair prices, warranty days, policies, and inventory are `[TO_BE_FILLED]` placeholders until confirmed by the store owner.
+- Store identity is MOBILE MASTER, owned by MD Shohidul Islam Emon, at Goalkhali Bus Stand, Khalishpur, Khulna, Bangladesh. Contact: +880 1914 401965 / mobilemasters407@gmail.com. Domain, exact opening hours, final price list, warranty periods, delivery charges, and physical stock still require owner confirmation.
 
 ## 3. Target users
 - **Repair customers**: Smartphone users in Bangladesh looking for transparent repair estimates, reliable turnaround times, and live repair status tracking.
@@ -94,11 +94,9 @@ Store staff and technicians manage repair tickets, status updates, accessory pro
 - No private credentials or real customer data are exposed.
 - Core flows are tested before launch.
 
-## 8. Open customization items (`[TO_BE_FILLED]`)
-- Store name, branding, logo, and physical shop address
-- Contact phone, WhatsApp number, email, and support hours
-- Supported device brands/models and exact repair price/turnaround matrix
-- Repair warranty duration (days) and exclusions (e.g., liquid/physical damage)
-- Accessory catalog, device compatibility tags, and brand/authenticity notes
-- Delivery zones, fees, and estimated delivery timeframes
-- Payment providers and merchant accounts (for post-COD phase)
+## 8. Remaining owner confirmations
+- Production domain and confirmed opening hours
+- Repair warranty duration and exclusions
+- Accessory warranty / replacement terms and physical inventory
+- Delivery zones, courier charges, and estimated delivery times
+- Payment providers and merchant accounts for any future online payments
