@@ -1,11 +1,10 @@
-error: error ? error.message : null
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function GET() {
   const hasPublicEnv = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   );
   const hasServiceRole = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
 
@@ -29,8 +28,9 @@ export async function GET() {
       supabaseConfigured: true,
       databaseConnected: !error,
       serviceRoleConfigured: hasServiceRole,
+      error: error ? error.message : null,
     });
-  } catch {
+  } catch (err) {
     return NextResponse.json(
       {
         ok: false,
@@ -38,6 +38,7 @@ export async function GET() {
         supabaseConfigured: true,
         databaseConnected: false,
         serviceRoleConfigured: hasServiceRole,
+        error: err instanceof Error ? err.message : "Unknown error",
       },
       { status: 503 }
     );
