@@ -1,4 +1,3 @@
-error: error ? error.message : null
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
