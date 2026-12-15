@@ -32,7 +32,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How long is the repair and accessory warranty?",
-    a: `Repair service warranty is ${STORE_CONFIG.repairWarrantyDays} days on replaced parts (excluding physical impact or liquid damage). Accessory replacement warranty is ${STORE_CONFIG.accessoryReturnDays} days for manufacturing defects.`,
+    a: "Warranty coverage and duration depend on the repair or accessory. Please confirm the applicable terms with MOBILE MASTER before purchase or repair.",
   },
 ] as const;
 

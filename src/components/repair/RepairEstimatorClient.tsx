@@ -55,6 +55,11 @@ export function RepairEstimatorClient({
   );
 
   const [selectedIssue, setSelectedIssue] = useState<RepairIssueType>("Display");
+  const isUnlockService = selectedBrand === "Phone Unlock";
+  const issuesForBrand = useMemo(() => {
+    const available = Array.from(new Set(services.filter((service) => service.deviceBrand === selectedBrand).map((service) => service.issueType)));
+    return available.length > 0 ? available : ALL_ISSUES;
+  }, [services, selectedBrand]);
 
   // Booking form state
   const [customerName, setCustomerName] = useState("");
@@ -73,6 +78,8 @@ export function RepairEstimatorClient({
       )
     );
     setSelectedModel(nextModels[0] ?? "");
+    const nextIssue = services.find((service) => service.deviceBrand === brand)?.issueType;
+    if (nextIssue) setSelectedIssue(nextIssue);
   };
 
   const matchedEstimate = useMemo(() => {
@@ -192,7 +199,7 @@ export function RepairEstimatorClient({
           </p>
           <p className="mt-1">
             Visit {STORE_CONFIG.address} during {STORE_CONFIG.hours} or contact{" "}
-            {STORE_CONFIG.whatsapp}.
+            <a href={STORE_CONFIG.whatsappUrl} target="_blank" rel="noreferrer" className="text-[var(--accent)] hover:underline">WhatsApp {STORE_CONFIG.whatsapp}</a>.
           </p>
           {confirmation.isDemoMode && (
             <p className="mt-2 text-xs text-[var(--text-secondary)]">
@@ -232,9 +239,9 @@ export function RepairEstimatorClient({
         {isDemoMode && (
           <div className="rounded-[12px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] px-4 py-3 text-xs text-[var(--text-secondary)]">
             <span className="font-semibold text-[var(--text-primary)]">
-              Demo Pricing & Models:
+              Sample Pricing & Models:
             </span>{" "}
-            Showing placeholder repair estimates until live shop rates are connected.
+            These are starter estimates only. Confirm the final price and availability with the shop before booking.
           </div>
         )}
 
@@ -308,11 +315,11 @@ export function RepairEstimatorClient({
               3
             </span>
             <h2 className="text-base font-semibold text-[var(--text-primary)]">
-              Select Repair Issue
+              {isUnlockService ? "Select Unlock Service" : "Select Repair Issue"}
             </h2>
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {ALL_ISSUES.map((issue) => {
+            {issuesForBrand.map((issue) => {
               const active = issue === selectedIssue;
               return (
                 <button
@@ -326,7 +333,7 @@ export function RepairEstimatorClient({
                   }
                 >
                   <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{issue}</span>
+                  <span>{isUnlockService && issue === "Other" ? "Unlock service" : issue}</span>
                 </button>
               );
             })}
@@ -339,7 +346,7 @@ export function RepairEstimatorClient({
         {/* Estimate Summary */}
         <div className="rounded-[16px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] p-5 sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-            Repair Estimate
+            {isUnlockService ? "Phone Unlock Enquiry" : "Repair Estimate"}
           </p>
           <h2 className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
             {selectedBrand} {selectedModel} — {selectedIssue}
@@ -352,7 +359,7 @@ export function RepairEstimatorClient({
               </span>
               <span className="tabular-nums text-lg font-semibold text-[var(--text-primary)]">
                 {matchedEstimate && matchedEstimate.estimatedPriceBdt !== null
-                  ? `${STORE_CONFIG.currencySymbol} ${matchedEstimate.estimatedPriceBdt.toLocaleString("en-BD")}`
+                  ? `${matchedEstimate.isQuoteAfterDiagnosis ? "From " : ""}${STORE_CONFIG.currencySymbol} ${matchedEstimate.estimatedPriceBdt.toLocaleString("en-BD")}`
                   : "Quote after diagnosis"}
               </span>
             </div>
@@ -375,7 +382,7 @@ export function RepairEstimatorClient({
               <span className="font-medium text-[var(--text-primary)]">
                 {matchedEstimate?.warrantyDays
                   ? `${matchedEstimate.warrantyDays} days`
-                  : "Depends on diagnosis"}
+                  : "Confirm with shop"}
               </span>
             </div>
           </div>
@@ -387,10 +394,10 @@ export function RepairEstimatorClient({
           className="rounded-[16px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] p-5 sm:p-6"
         >
           <h3 className="text-base font-semibold text-[var(--text-primary)]">
-            Book This Repair
+            {isUnlockService ? "Submit Unlock Request" : "Book This Repair"}
           </h3>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            No account needed. Pay at shop after testing your repaired device.
+            {isUnlockService ? "No account needed. The shop will check device ownership and service eligibility before confirming availability, price, and timing." : "No account needed. Pay at shop after testing your repaired device."}
           </p>
 
           <div className="mt-4 space-y-4">

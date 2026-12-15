@@ -93,12 +93,8 @@ export function validateAdminCredentials(
   email: string,
   password: string
 ): boolean {
-  const configuredEmail =
-    process.env.ADMIN_EMAIL ||
-    (process.env.NODE_ENV !== "production" ? "admin@demo.local" : "");
-  const configuredPassword =
-    process.env.ADMIN_PASSWORD ||
-    (process.env.NODE_ENV !== "production" ? "demo-admin-1234" : "");
+  const configuredEmail = process.env.ADMIN_EMAIL || "";
+  const configuredPassword = process.env.ADMIN_PASSWORD || "";
 
   if (!configuredEmail || !configuredPassword) {
     return false;

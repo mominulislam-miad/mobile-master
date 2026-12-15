@@ -23,7 +23,7 @@ export default function ContactPage() {
           Contact Us
         </h1>
         <p className="mt-2 text-sm text-[var(--text-secondary)]">
-          Visit our physical service desk for repair drop-offs or reach out for accessory order support.
+          {STORE_CONFIG.tagline}. Owned by {STORE_CONFIG.owner}. Visit our Khulna shop for mobile repair, phone unlock, and accessories, or contact us before coming in.
         </p>
       </div>
 
@@ -54,7 +54,7 @@ export default function ContactPage() {
             <span>Phone</span>
           </div>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            {STORE_CONFIG.phone}
+            <a href={`tel:${STORE_CONFIG.phoneHref}`} className="hover:text-[var(--accent)]">{STORE_CONFIG.phone}</a>
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export default function ContactPage() {
             <span>WhatsApp</span>
           </div>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            {STORE_CONFIG.whatsapp}
+            <a href={STORE_CONFIG.whatsappUrl} target="_blank" rel="noreferrer" className="hover:text-[var(--accent)]">{STORE_CONFIG.whatsapp}</a>
           </p>
         </div>
 
@@ -74,7 +74,7 @@ export default function ContactPage() {
             <span>Email Support</span>
           </div>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            {STORE_CONFIG.email}
+            <a href={`mailto:${STORE_CONFIG.email}`} className="hover:text-[var(--accent)]">{STORE_CONFIG.email}</a>
           </p>
         </div>
       </div>

@@ -69,7 +69,7 @@ export default function AdminLoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@demo.local"
+              placeholder="admin@yourdomain.com"
               className="mt-1.5 w-full rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)]"
             />
           </div>
@@ -109,13 +109,6 @@ export default function AdminLoginPage() {
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
-
-        {process.env.NODE_ENV !== "production" && (
-          <p className="mt-4 rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-page)] p-3 text-xs text-[var(--text-secondary)]">
-            Local dev default (when <code>ADMIN_EMAIL</code>/<code>ADMIN_PASSWORD</code> are unset):{" "}
-            <code>admin@demo.local</code> / <code>demo-admin-1234</code>
-          </p>
-        )}
       </div>
     </div>
   );

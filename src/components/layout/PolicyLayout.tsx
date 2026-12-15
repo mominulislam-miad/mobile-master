@@ -11,7 +11,7 @@ interface PolicyLayoutProps {
 export function PolicyLayout({
   eyebrow,
   title,
-  updatedNote = "Store details marked [TO_BE_FILLED] must be confirmed before launch.",
+  updatedNote = "Contact MOBILE MASTER to confirm current service terms before booking or purchase.",
   children,
 }: PolicyLayoutProps) {
   return (

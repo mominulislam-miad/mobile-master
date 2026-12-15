@@ -15,10 +15,10 @@ export default function ReturnsPolicyPage() {
           1. Accessory Returns & Replacements
         </h2>
         <p>
-          Accessories may be returned or replaced within {STORE_CONFIG.accessoryReturnDays} days if the item arrives damaged, defective, or does not match the ordered specification.
+          Please contact the shop promptly if an accessory arrives damaged, defective, or differs from the ordered specification. The shop will confirm the applicable return or replacement terms for that purchase.
         </p>
         <p>
-          Original packaging, invoice/order reference, and all included cables or accessories must be intact.
+          Keep the item, packaging, and order reference available while the shop reviews the request. Final eligibility is confirmed by the shop.
         </p>
       </section>
 

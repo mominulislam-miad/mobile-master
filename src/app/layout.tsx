@@ -6,13 +6,14 @@ import { Footer } from "@/components/layout/Footer";
 import { STORE_CONFIG } from "@/config/store";
 
 export const metadata: Metadata = {
-  title: `${STORE_CONFIG.name} | Mobile Repair & Accessories in Bangladesh`,
+  title: `${STORE_CONFIG.name} | Mobile Repair, Phone Unlock & Accessories in Bangladesh`,
   description:
-    "Reliable smartphone repair services with live ticket tracking and compatible mobile accessories with Cash on Delivery across Bangladesh.",
+    `${STORE_CONFIG.tagline}. Mobile repair, phone unlock, and accessories at Goalkhali Bus Stand, Khalishpur, Khulna. Contact ${STORE_CONFIG.phone}.`,
+  icons: { icon: "/logo.png", apple: "/logo.png" },
   openGraph: {
-    title: `${STORE_CONFIG.name} | Mobile Repair & Accessories`,
+    title: `${STORE_CONFIG.name} | Mobile Repair, Phone Unlock & Accessories`,
     description:
-      "Upfront repair estimates, live repair tracking, and compatible mobile accessories with Cash on Delivery in Bangladesh.",
+      `${STORE_CONFIG.tagline} — Mobile Repair, Phone Unlock & Accessories in Khulna, Bangladesh.`,
     type: "website",
     locale: "en_BD",
   },

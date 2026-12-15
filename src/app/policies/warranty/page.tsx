@@ -15,10 +15,7 @@ export default function WarrantyPolicyPage() {
           1. Mobile Repair Service Warranty
         </h2>
         <p>
-          Replaced parts (displays, batteries, charging ports) carry a {STORE_CONFIG.repairWarrantyDays} days service warranty covering functional defects in the replaced component.
-        </p>
-        <p>
-          Warranty does not cover physical impact, cracked glass after handover, liquid/water damage, or third-party tampering.
+          Warranty coverage and duration for replaced parts (including displays, batteries, and charging ports) are confirmed by the shop before repair work begins. Please keep the job sheet or receipt.
         </p>
       </section>
 
@@ -27,7 +24,7 @@ export default function WarrantyPolicyPage() {
           2. Accessory Warranty
         </h2>
         <p>
-          Eligible accessories carry a {STORE_CONFIG.accessoryReturnDays} days replacement warranty against manufacturing defects, as stated on each product page.
+          Any accessory warranty or replacement terms are confirmed at the time of purchase and should be shown on the receipt or product listing.
         </p>
       </section>
     </PolicyLayout>

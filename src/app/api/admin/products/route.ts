@@ -9,7 +9,7 @@ const createProductSchema = z.object({
   categorySlug: z.string().trim().min(1),
   description: z.string().trim().max(500).default(""),
   compatibilityTags: z.array(z.string().trim().min(1)).min(1),
-  warrantyText: z.string().trim().max(120).default("[TO_BE_FILLED] days warranty"),
+  warrantyText: z.string().trim().max(120).default("Warranty terms to be confirmed with the shop"),
   variantLabel: z.string().trim().min(1).max(80),
   sku: z.string().trim().min(2).max(40),
   priceBdt: z.number().int().min(0),

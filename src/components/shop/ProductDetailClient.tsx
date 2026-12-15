@@ -90,7 +90,7 @@ export function ProductDetailClient({
       <div className="space-y-6 lg:col-span-6">
         {isDemoMode && (
           <div className="rounded-[12px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs text-[var(--text-secondary)]">
-            Demo Product — placeholder pricing and stock until live catalog is connected.
+            Sample catalogue data is shown. Please confirm current price and stock with the shop before ordering.
           </div>
         )}
 
@@ -244,7 +244,7 @@ export function ProductDetailClient({
                   Delivery & Payment
                 </p>
                 <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                  Cash on Delivery (COD) nationwide. Delivery fees `[TO_BE_FILLED]`.
+                  Cash on Delivery availability and delivery charges are confirmed at checkout for your destination.
                 </p>
               </div>
             </div>

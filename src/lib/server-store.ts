@@ -32,11 +32,11 @@ function createInitialState(): DemoServerState {
     orders: [
       {
         id: "ord-demo-1",
-        orderNumber: "ORD-DEMO1001",
-        customerName: "Demo Customer",
+        orderNumber: "ORD-SAMPLE1001",
+        customerName: "Sample Customer",
         customerPhone: "01700000001",
         deliveryArea: "inside_dhaka",
-        deliveryAddress: "Demo Address, Dhaka",
+        deliveryAddress: "Sample Address, Khulna",
         customerNote: "Call before delivery",
         subtotalBdt: 1450,
         deliveryFeeBdt: 70,
@@ -50,7 +50,7 @@ function createInitialState(): DemoServerState {
           {
             id: "oi-demo-1",
             variantId: "var-20w-white",
-            productNameSnapshot: "20W USB-C PD Fast Wall Adapter (Demo)",
+            productNameSnapshot: "20W USB-C PD Wall Charger",
             variantLabelSnapshot: "20W / White (UK/BD 3-Pin)",
             unitPriceBdt: 1450,
             quantity: 1,
@@ -64,8 +64,8 @@ function createInitialState(): DemoServerState {
     repairBookings: [
       {
         id: "rpr-demo-1",
-        ticketNumber: "RPR-DEMO2001",
-        customerName: "Demo Repair Customer",
+        ticketNumber: "RPR-SAMPLE2001",
+        customerName: "Sample Repair Customer",
         phone: "01700000002",
         deviceBrand: "Apple",
         deviceModel: "iPhone 13",
@@ -74,7 +74,7 @@ function createInitialState(): DemoServerState {
         estimatedPriceBdt: 4800,
         finalQuoteBdt: 4800,
         publicNotes: "Battery replacement in progress; testing charge cycle.",
-        internalNotes: "Demo internal technician note (never exposed publicly).",
+        internalNotes: "Sample internal technician note (never exposed publicly).",
         status: "repairing",
         createdAt: now,
         updatedAt: now,

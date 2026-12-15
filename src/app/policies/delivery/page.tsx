@@ -16,10 +16,10 @@ export default function DeliveryPolicyPage() {
         </h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            Inside Dhaka: ৳ [TO_BE_FILLED] — Estimated delivery: [TO_BE_FILLED] business days.
+            Delivery charges and estimated delivery times are confirmed at checkout based on the destination and courier availability.
           </li>
           <li>
-            Outside Dhaka (Nationwide): ৳ [TO_BE_FILLED] — Estimated delivery: [TO_BE_FILLED] business days.
+            For delivery outside Khulna, contact {STORE_CONFIG.name} to confirm service availability, charges, and delivery estimate before placing an order.
           </li>
         </ul>
       </section>

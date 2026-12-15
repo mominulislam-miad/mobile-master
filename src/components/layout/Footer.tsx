@@ -15,7 +15,7 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Shop & Contact Placeholders */}
+          {/* Shop & Contact */}
           <div className="space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Shop & Contact
@@ -27,11 +27,11 @@ export function Footer() {
               </li>
               <li className="flex items-start gap-2">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-primary)]" aria-hidden="true" />
-                <span>Phone: {STORE_CONFIG.phone}</span>
+                <a href={`tel:${STORE_CONFIG.phoneHref}`} className="hover:text-[var(--accent)]">Phone: {STORE_CONFIG.phone}</a>
               </li>
               <li className="flex items-start gap-2">
                 <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-primary)]" aria-hidden="true" />
-                <span>WhatsApp: {STORE_CONFIG.whatsapp}</span>
+                <a href={STORE_CONFIG.whatsappUrl} target="_blank" rel="noreferrer" className="hover:text-[var(--accent)]">WhatsApp: {STORE_CONFIG.whatsapp}</a>
               </li>
               <li className="flex items-start gap-2">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-primary)]" aria-hidden="true" />
@@ -96,7 +96,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[var(--border-crisp)] pt-6 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center">
-          <p>{STORE_CONFIG.name} — Currency: {STORE_CONFIG.currency} ({STORE_CONFIG.currencySymbol})</p>
+          <p>{STORE_CONFIG.name} • Owner: {STORE_CONFIG.owner} — Currency: {STORE_CONFIG.currency} ({STORE_CONFIG.currencySymbol})</p>
           <p>Guest Checkout • Cash on Delivery (COD) across Bangladesh</p>
         </div>
       </div>

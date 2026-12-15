@@ -13,43 +13,13 @@ import {
 } from "lucide-react";
 import { STORE_CONFIG } from "@/config/store";
 
-/**
- * Demo/Mock accessory items for Step 3 UI scaffold only.
- * Prices and stock are placeholders until connected to Supabase catalog.
- */
-const DEMO_ACCESSORIES = [
-  {
-    id: "acc-demo-1",
-    title: "20W USB-C PD Fast Wall Adapter",
-    category: "Chargers",
-    compatibility: "iPhone 15 / 14 / USB-C Android",
-    priceBdt: 1450,
-    inStock: true,
-  },
-  {
-    id: "acc-demo-2",
-    title: "MagSafe Matte Protective Case",
-    category: "Cases",
-    compatibility: "iPhone 15 Pro",
-    priceBdt: 1150,
-    inStock: true,
-  },
-  {
-    id: "acc-demo-3",
-    title: "100W Braided USB-C to USB-C Cable (1.5m)",
-    category: "Cables",
-    compatibility: "USB-C Phones & Tablets",
-    priceBdt: 650,
-    inStock: true,
-  },
-  {
-    id: "acc-demo-4",
-    title: "10,000mAh Slim PD Power Bank",
-    category: "Power Banks",
-    compatibility: "Universal (USB-C + USB-A)",
-    priceBdt: 2450,
-    inStock: false,
-  },
+/** Starter catalogue preview; availability and price must be confirmed with the shop. */
+const STARTER_ACCESSORIES = [
+  { id: "starter-charger", title: "20W USB-C PD Wall Charger", category: "Chargers & Cables", compatibility: "USB-C phones / iPhone 15 / Samsung", priceBdt: 850, inStock: true },
+  { id: "starter-cable", title: "USB-C to USB-C Braided Cable", category: "Chargers & Cables", compatibility: "USB-C phones and tablets", priceBdt: 250, inStock: true },
+  { id: "starter-case", title: "Clear Protective Phone Case", category: "Cases & Protectors", compatibility: "iPhone 13 (model-specific fit)", priceBdt: 350, inStock: true },
+  { id: "starter-glass", title: "Tempered Glass Screen Protector", category: "Cases & Protectors", compatibility: "Samsung Galaxy A-series", priceBdt: 180, inStock: true },
+  { id: "starter-audio", title: "USB-C Wired Earphones", category: "Audio & Earbuds", compatibility: "USB-C audio supported devices", priceBdt: 450, inStock: true },
 ] as const;
 
 const REPAIR_ISSUES = [
@@ -80,24 +50,24 @@ export default function HomePage() {
               Bangladesh • Currency: {STORE_CONFIG.currency} ({STORE_CONFIG.currencySymbol}) • Guest Checkout & COD
             </p>
             <h1 className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-5xl">
-              Reliable Mobile Repair & Tested Accessories
+              Mobile Repair, Phone Unlock & Accessories
             </h1>
             <p className="max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
-              Check upfront repair estimates, track your phone repair step by step, and order device-compatible accessories with Cash on Delivery across Bangladesh.
+              {STORE_CONFIG.tagline}. Visit MOBILE MASTER in Khalishpur for mobile repair, phone unlocking, and phone accessories.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href="/repair"
                 className="inline-flex items-center gap-2 rounded-[10px] bg-[var(--accent)] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
               >
-                Book a Repair
+                Mobile Repair
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/shop"
                 className="inline-flex items-center gap-2 rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-page)]"
               >
-                Shop Accessories
+                Browse Accessories
               </Link>
               <Link
                 href="/track"
@@ -117,8 +87,9 @@ export default function HomePage() {
                 <Wrench className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
               </div>
               <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-                Display, Battery, Charging Port, Motherboard/IC, and Water Damage diagnostics.
+                Display replacement, battery replacement, charging port repair, and motherboard/IC diagnosis.
               </p>
+              <Link href="/repair" className="mt-3 inline-flex text-xs font-semibold text-[var(--accent)]">Explore mobile repair →</Link>
             </div>
             <div className="rounded-[16px] border border-[var(--border-crisp)] bg-[var(--bg-page)] p-5">
               <div className="flex items-center justify-between">
@@ -126,9 +97,14 @@ export default function HomePage() {
                 <Package className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
               </div>
               <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-                Cases, Chargers, Cables, Power Banks, Audio & Screen Protectors matched to your device.
+                Chargers, cables, cases, screen protectors, and audio accessories for compatible devices.
               </p>
+              <Link href="/shop" className="mt-3 inline-flex text-xs font-semibold text-[var(--accent)]">Explore accessories →</Link>
             </div>
+            <Link href="/repair#phone-unlock" className="rounded-[16px] border border-[var(--border-crisp)] bg-[var(--bg-page)] p-5 transition-colors hover:border-[var(--accent)]">
+              <span className="text-sm font-semibold text-[var(--text-primary)]">Phone Unlock</span>
+              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">Country, FRP, and network unlock enquiries with device eligibility checks.</p>
+            </Link>
           </div>
         </div>
       </section>
@@ -183,7 +159,7 @@ export default function HomePage() {
               Featured Accessories
             </h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Demo placeholder items — exact stock and pricing in {STORE_CONFIG.currencySymbol} will sync from catalog.
+              Starter catalogue preview. Confirm current availability and price with the shop.
             </p>
           </div>
           <Link
@@ -214,7 +190,7 @@ export default function HomePage() {
 
         {/* Clean 4-column Accessory Grid */}
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {DEMO_ACCESSORIES.map((item) => (
+          {STARTER_ACCESSORIES.map((item) => (
             <article
               key={item.id}
               className="flex flex-col justify-between rounded-[16px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] p-4"
@@ -222,7 +198,7 @@ export default function HomePage() {
               <div>
                 {/* Neutral 4:3 Image Placeholder */}
                 <div className="flex aspect-[4/3] items-center justify-center rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-page)] text-xs font-medium text-[var(--text-secondary)]">
-                  {item.category} Image (Demo)
+                  {item.category}
                 </div>
 
                 <h3 className="mt-3.5 text-base font-semibold leading-snug text-[var(--text-primary)]">
@@ -250,13 +226,15 @@ export default function HomePage() {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={!item.inStock}
-                  className="rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-page)] disabled:cursor-not-allowed disabled:opacity-50"
+                <a
+                  href={STORE_CONFIG.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Ask about ${item.title} on WhatsApp`}
+                  className="rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-page)]"
                 >
-                  {item.inStock ? "Add to Cart" : "Unavailable"}
-                </button>
+                  Ask on WhatsApp
+                </a>
               </div>
             </article>
           ))}
@@ -280,7 +258,7 @@ export default function HomePage() {
               <ShieldCheck className="h-5 w-5 text-[var(--dark-text-primary)]" aria-hidden="true" />
               <h3 className="mt-3 text-sm font-semibold">Service Warranty</h3>
               <p className="mt-1 text-xs leading-relaxed text-[var(--dark-text-secondary)]">
-                {STORE_CONFIG.repairWarrantyDays} days warranty on replaced parts (terms apply).
+                Warranty coverage and duration are confirmed for each repair before work begins.
               </p>
             </div>
 
@@ -306,6 +284,7 @@ export default function HomePage() {
               <p className="mt-1 text-xs leading-relaxed text-[var(--dark-text-secondary)]">
                 {STORE_CONFIG.address}
               </p>
+              <a href={STORE_CONFIG.whatsappUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-semibold text-[var(--accent)]">Chat with MOBILE MASTER →</a>
             </div>
           </div>
         </div>

@@ -162,7 +162,7 @@ export default function TrackPage() {
               value={referenceNumber}
               onChange={(e) => setReferenceNumber(e.target.value)}
               placeholder={
-                trackType === "repair" ? "RPR-DEMO2001" : "ORD-DEMO1001"
+                trackType === "repair" ? "RPR-XXXXXX" : "ORD-XXXXXX"
               }
               className="mt-1.5 w-full rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)]"
             />
@@ -182,7 +182,7 @@ export default function TrackPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder={
-                trackType === "repair" ? "01700000002" : "01700000001"
+                "01XXXXXXXXX"
               }
               className="mt-1.5 w-full rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)]"
             />
@@ -201,10 +201,7 @@ export default function TrackPage() {
         </form>
 
         <p className="mt-3 text-xs text-[var(--text-secondary)]">
-          Demo lookup:{" "}
-          {trackType === "repair"
-            ? "Ticket RPR-DEMO2001 • Phone 01700000002"
-            : "Order ORD-DEMO1001 • Phone 01700000001"}
+          Enter the reference number and phone number provided when you booked a repair or placed an order.
         </p>
 
         {errorMsg && (

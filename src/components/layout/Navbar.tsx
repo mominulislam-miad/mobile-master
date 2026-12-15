@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, ShoppingBag, Smartphone, X } from "lucide-react";
+import { Menu, ShoppingBag, X } from "lucide-react";
+import Image from "next/image";
 import { useCart } from "@/components/cart/CartProvider";
 import { NAV_LINKS, STORE_CONFIG } from "@/config/store";
 
@@ -24,16 +25,15 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-crisp)] bg-[var(--bg-surface)]">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Store Logo / Name Placeholder */}
         <Link
           href="/"
+          aria-label={`${STORE_CONFIG.name} home`}
           className="flex items-center gap-2.5 text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-page)]">
-            <Smartphone className="h-4 w-4 text-[var(--text-primary)]" aria-hidden="true" />
-          </span>
-          <span className="text-base font-semibold tracking-tight">
-            {STORE_CONFIG.shortName} <span className="font-normal text-[var(--text-secondary)]">Mobile Care</span>
+          <Image src="/logo.png" alt={`${STORE_CONFIG.name} logo`} width={48} height={48} priority className="h-11 w-11 object-contain" />
+          <span className="min-w-0">
+            <span className="block text-sm font-bold tracking-tight sm:text-base">{STORE_CONFIG.name}</span>
+            <span className="block text-[10px] text-[var(--text-secondary)] sm:text-xs">{STORE_CONFIG.tagline}</span>
           </span>
         </Link>
 
@@ -100,7 +100,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="inline-flex items-center justify-center rounded-[10px] bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
               >
-                Book a Repair
+                Mobile Repair & Unlock
               </Link>
               <Link
                 href="/shop"

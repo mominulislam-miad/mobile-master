@@ -103,9 +103,9 @@ export function ShopCatalogClient({
       {isDemoMode && (
         <div className="rounded-[12px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] px-4 py-3 text-xs text-[var(--text-secondary)]">
           <span className="font-semibold text-[var(--text-primary)]">
-            Demo Catalog:
+            Sample Catalog:
           </span>{" "}
-          Showing placeholder accessories until live Supabase inventory is connected.
+          This is starter catalogue data. Confirm current stock and price with the shop before ordering.
         </div>
       )}
 

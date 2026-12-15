@@ -1,26 +1,26 @@
-/**
- * Centralized store metadata and [TO_BE_FILLED] placeholders.
- * Replace placeholder values with verified store details before production launch.
- */
+/** Central source of truth for MOBILE MASTER store identity and navigation. */
 export const STORE_CONFIG = {
-  name: "[TO_BE_FILLED] Mobile Care & Accessories",
-  shortName: "[TO_BE_FILLED]",
-  tagline: "Mobile Repair & Tested Accessories in Bangladesh",
+  name: "MOBILE MASTER",
+  shortName: "MOBILE MASTER",
+  owner: "MD Shohidul Islam Emon",
+  tagline: "Your phone, we care",
   currency: "BDT",
   currencySymbol: "৳",
-  address: "[TO_BE_FILLED — Shop Address, City]",
-  phone: "[TO_BE_FILLED — Contact Phone]",
-  whatsapp: "[TO_BE_FILLED — WhatsApp Number]",
-  email: "[TO_BE_FILLED — Support Email]",
-  hours: "[TO_BE_FILLED — e.g. Sat–Thu, 10:00 AM – 8:00 PM]",
-  repairWarrantyDays: "[TO_BE_FILLED]",
-  accessoryReturnDays: "[TO_BE_FILLED]",
+  address: "Goalkhali Bus Stand, Khalishpur, Khulna, Bangladesh",
+  phone: "+880 1914 401965",
+  phoneHref: "+8801914401965",
+  whatsapp: "+880 1914 401965",
+  whatsappHref: "8801914401965",
+  whatsappUrl: "https://wa.me/8801914401965",
+  email: "mobilemasters407@gmail.com",
+  hours: "Please contact the shop to confirm current opening hours.",
 } as const;
 
 export const NAV_LINKS = [
-  { label: "Repair", href: "/repair" },
+  { label: "Mobile Repair", href: "/repair" },
+  { label: "Phone Unlock", href: "/repair#phone-unlock" },
   { label: "Accessories", href: "/shop" },
-  { label: "Track Order / Repair", href: "/track" },
+  { label: "Track Repair / Order", href: "/track" },
   { label: "Contact", href: "/contact" },
 ] as const;
 
