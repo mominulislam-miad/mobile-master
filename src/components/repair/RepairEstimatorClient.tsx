@@ -236,6 +236,11 @@ export function RepairEstimatorClient({
     <div className="grid gap-8 lg:grid-cols-12">
       {/* Left Column: Step-by-Step Selector */}
       <div className="space-y-6 lg:col-span-7">
+        {services.length === 0 && (
+          <p className="rounded-[12px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] px-4 py-3 text-sm text-[var(--text-secondary)]">
+            No active repair or unlock services are available right now. Please contact the shop directly.
+          </p>
+        )}
         {isDemoMode && (
           <div className="rounded-[12px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] px-4 py-3 text-xs text-[var(--text-secondary)]">
             <span className="font-semibold text-[var(--text-primary)]">
@@ -465,7 +470,7 @@ export function RepairEstimatorClient({
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || services.length === 0}
               className="w-full rounded-[10px] bg-[var(--accent)] px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? "Generating Ticket..." : "Confirm Repair Booking"}

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateUnguessableRef, getDemoRepairServices, getDemoServerStore } from "@/lib/server-store";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getSupabaseErrorMessage } from "@/lib/supabase/error-message";
 import { bdPhoneSchema } from "@/lib/validation";
 import type {
   RepairBookingConfirmation,
@@ -126,7 +127,7 @@ export async function POST(request: Request) {
     return NextResponse.json(confirmation, { status: 201 });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Could not save repair booking." },
+      { error: getSupabaseErrorMessage(error) },
       { status: 500 }
     );
   }

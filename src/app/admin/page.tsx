@@ -3,22 +3,31 @@ import { Package, ShoppingBag, Wrench } from "lucide-react";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { requireAdminSession } from "@/lib/admin-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { DataLoadError } from "@/components/ui/DataLoadError";
+import { getSupabaseErrorMessage } from "@/lib/supabase/error-message";
 
 export default async function AdminOverviewPage() {
   const session = await requireAdminSession();
-  const db=createSupabaseAdminClient();
-  const [{count:products,error:pe},{count:orders,error:oe},{count:repairs,error:re}]=await Promise.all([
-    db.from("products").select("id",{count:"exact",head:true}),
-    db.from("orders").select("id",{count:"exact",head:true}),
-    db.from("repair_bookings").select("id",{count:"exact",head:true}),
-  ]);
-  if(pe)throw new Error(`Could not load product count: ${pe.message}`);
-  if(oe)throw new Error(`Could not load order count: ${oe.message}`);
-  if(re)throw new Error(`Could not load repair count: ${re.message}`);
+  let products=0,orders=0,repairs=0,errorMessage:string|null=null;
+  try {
+    const db=createSupabaseAdminClient();
+    const results=await Promise.all([
+      db.from("products").select("id",{count:"exact",head:true}),
+      db.from("orders").select("id",{count:"exact",head:true}),
+      db.from("repair_bookings").select("id",{count:"exact",head:true}),
+    ]);
+    const failure=results.find(result=>result.error)?.error;
+    if(failure)throw failure;
+    products=results[0].count??0;orders=results[1].count??0;repairs=results[2].count??0;
+  } catch(error) {
+    errorMessage=getSupabaseErrorMessage(error);
+    console.error("[admin] Failed to load dashboard counts:",errorMessage);
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <AdminHeader email={session.email} />
+      {errorMessage&&<DataLoadError message={errorMessage} />}
 
       <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
         Admin Workspace
@@ -39,7 +48,7 @@ export default async function AdminOverviewPage() {
             <ShoppingBag className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
           </div>
           <p className="tabular-nums mt-3 text-2xl font-semibold text-[var(--text-primary)]">
-            {products ?? 0}
+            {products}
           </p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Manage products, variants, tags & stock →
@@ -57,7 +66,7 @@ export default async function AdminOverviewPage() {
             <Package className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
           </div>
           <p className="tabular-nums mt-3 text-2xl font-semibold text-[var(--text-primary)]">
-            {orders ?? 0}
+            {orders}
           </p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Update order status & courier tracking →
@@ -75,7 +84,7 @@ export default async function AdminOverviewPage() {
             <Wrench className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
           </div>
           <p className="tabular-nums mt-3 text-2xl font-semibold text-[var(--text-primary)]">
-            {repairs ?? 0}
+            {repairs}
           </p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Update repair stages & technician notes →

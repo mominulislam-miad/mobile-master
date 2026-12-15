@@ -18,6 +18,7 @@ export function AdminProductsClient({
   const [products, setProducts] = useState<ProductWithDetails[]>(initialProducts);
   const [name, setName] = useState("");
   const [brand, setBrand] = useState("");
+  const [description,setDescription]=useState("");
   const [categorySlug, setCategorySlug] = useState(
     categories[0]?.slug ?? "cases"
   );
@@ -38,6 +39,16 @@ export function AdminProductsClient({
     setFeedback(null);
 
     try {
+      const parsedPrice=Number(priceBdt);
+      const parsedStock=Number(stockQuantity);
+      if(!Number.isSafeInteger(parsedPrice)||parsedPrice<0||parsedPrice>2147483647||!Number.isSafeInteger(parsedStock)||parsedStock<0||parsedStock>2147483647){
+        setFeedback("Price and stock must be whole numbers between 0 and 2,147,483,647.");
+        return;
+      }
+      if(!categories.some(category=>category.slug===categorySlug)){
+        setFeedback("No valid category is selected. Add or reload a category before creating this product.");
+        return;
+      }
       const compatibilityTags = tagsInput
         .split(",")
         .map((t) => t.trim())
@@ -49,14 +60,15 @@ export function AdminProductsClient({
         body: JSON.stringify({
           name,
           brand,
+          description,
           categorySlug,
           compatibilityTags,
           imageUrl,
           published,
           variantLabel,
           sku,
-          priceBdt: Number(priceBdt),
-          stockQuantity: Number(stockQuantity),
+          priceBdt: parsedPrice,
+          stockQuantity: parsedStock,
         }),
       });
 
@@ -69,6 +81,7 @@ export function AdminProductsClient({
       setProducts((prev) => [data.product as ProductWithDetails, ...prev]);
       setName("");
       setBrand("");
+      setDescription("");
       setSku("");
       setImageUrl("");
       setFeedback("Product created.");
@@ -124,8 +137,13 @@ export function AdminProductsClient({
   async function saveEdit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); if (!editing) return;
     const form=new FormData(e.currentTarget);
+    const priceRaw=form.get("priceBdt");
+    const stockRaw=form.get("stockQuantity");
+    const parsedPrice=priceRaw===null?undefined:Number(priceRaw);
+    const parsedStock=stockRaw===null?undefined:Number(stockRaw);
+    if((parsedPrice!==undefined&&(!Number.isSafeInteger(parsedPrice)||parsedPrice<0||parsedPrice>2147483647))||(parsedStock!==undefined&&(!Number.isSafeInteger(parsedStock)||parsedStock<0||parsedStock>2147483647))){setFeedback("Price and stock must be whole numbers between 0 and 2,147,483,647.");return;}
     const firstVariant=editing.variants[0];
-    const payload={productId:editing.id,name:String(form.get("name")),brand:String(form.get("brand")),categorySlug:String(form.get("categorySlug")),description:String(form.get("description")),compatibilityTags:String(form.get("tags")).split(",").map(x=>x.trim()).filter(Boolean),imageUrl:String(form.get("imageUrl")),published:form.get("published")==="on",...(firstVariant?{variantId:firstVariant.id,variantLabel:String(form.get("variantLabel")??firstVariant.label),sku:String(form.get("sku")??firstVariant.sku),priceBdt:Number(form.get("priceBdt")??firstVariant.priceBdt),stockQuantity:Number(form.get("stockQuantity")??firstVariant.stockQuantity)}:{})};
+    const payload={productId:editing.id,name:String(form.get("name")),brand:String(form.get("brand")),categorySlug:String(form.get("categorySlug")),description:String(form.get("description")),compatibilityTags:String(form.get("tags")).split(",").map(x=>x.trim()).filter(Boolean),imageUrl:String(form.get("imageUrl")),published:form.get("published")==="on",...(firstVariant?{variantId:firstVariant.id,variantLabel:String(form.get("variantLabel")??firstVariant.label),sku:String(form.get("sku")??firstVariant.sku),...(parsedPrice!==undefined?{priceBdt:parsedPrice}:{}),...(parsedStock!==undefined?{stockQuantity:parsedStock}:{})}:{})};
     const res=await fetch("/api/admin/products",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await res.json();
     if(!res.ok){setFeedback(data.error??"Could not save product.");return;}
     setProducts(prev=>prev.map(p=>p.id===editing.id?{...p,name:payload.name,brand:payload.brand,description:payload.description,compatibilityTags:payload.compatibilityTags,published:payload.published,categorySlug:payload.categorySlug,variants:p.variants.map((v,i)=>i? v:{...v,...(firstVariant?{label:payload.variantLabel,sku:payload.sku,priceBdt:payload.priceBdt,stockQuantity:payload.stockQuantity}:{})})}:p));setEditing(null);setFeedback("Product updated.");router.refresh();
@@ -144,6 +162,7 @@ export function AdminProductsClient({
         <h2 className="text-base font-semibold text-[var(--text-primary)]">
           Add New Accessory
         </h2>
+        {categories.length===0&&<p role="alert" className="mt-2 text-sm text-[var(--status-danger-text)]">No categories are available. Add or seed a category before creating products.</p>}
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <input
             type="text"
@@ -151,6 +170,13 @@ export function AdminProductsClient({
             placeholder="Product Name *"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-2 text-sm"
+          />
+          <textarea
+            placeholder="Product description (optional)"
+            value={description}
+            onChange={(e)=>setDescription(e.target.value)}
+            maxLength={500}
             className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-2 text-sm"
           />
           <input type="url" placeholder="Image URL (optional)" value={imageUrl} onChange={e=>setImageUrl(e.target.value)} className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-2 text-sm" />
@@ -163,6 +189,7 @@ export function AdminProductsClient({
             className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-2 text-sm"
           />
           <select
+            required
             value={categorySlug}
             onChange={(e) => setCategorySlug(e.target.value)}
             className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-2 text-sm"
@@ -220,7 +247,7 @@ export function AdminProductsClient({
         <div className="mt-4 flex items-center gap-3">
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving||categories.length===0}
             className="rounded-[10px] bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
           >
             {saving ? "Saving..." : "Create Accessory"}
@@ -326,7 +353,7 @@ export function AdminProductsClient({
             <input name="tags" defaultValue={product.compatibilityTags.join(", ")} aria-label="Compatibility" className="rounded-lg border px-3 py-2 text-sm" />
             <textarea name="description" defaultValue={product.description} aria-label="Description" className="rounded-lg border px-3 py-2 text-sm" />
             <input name="imageUrl" defaultValue={product.images[0]?.storagePath.startsWith("http")?product.images[0].storagePath:""} aria-label="Image URL" className="rounded-lg border px-3 py-2 text-sm" />
-            {product.variants[0] && <><input name="variantLabel" defaultValue={product.variants[0].label} aria-label="Variant" className="rounded-lg border px-3 py-2 text-sm" /><input name="sku" defaultValue={product.variants[0].sku} aria-label="SKU" className="rounded-lg border px-3 py-2 text-sm" /><input name="priceBdt" type="number" min="0" defaultValue={product.variants[0].priceBdt} aria-label="Price BDT" className="rounded-lg border px-3 py-2 text-sm" /><input name="stockQuantity" type="number" min="0" defaultValue={product.variants[0].stockQuantity} aria-label="Stock" className="rounded-lg border px-3 py-2 text-sm" /></>}
+            {product.variants[0] && <><input name="variantLabel" defaultValue={product.variants[0].label} aria-label="Variant" className="rounded-lg border px-3 py-2 text-sm" /><input name="sku" defaultValue={product.variants[0].sku} aria-label="SKU" className="rounded-lg border px-3 py-2 text-sm" /><input name="priceBdt" required type="number" min="0" max="2147483647" defaultValue={product.variants[0].priceBdt} aria-label="Price BDT" className="rounded-lg border px-3 py-2 text-sm" /><input name="stockQuantity" required type="number" min="0" max="2147483647" defaultValue={product.variants[0].stockQuantity} aria-label="Stock" className="rounded-lg border px-3 py-2 text-sm" /></>}
             <label className="inline-flex items-center gap-2 text-sm"><input name="published" type="checkbox" defaultChecked={product.published} /> Published</label>
             <div className="flex gap-2"><button className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs text-white">Save</button><button type="button" onClick={()=>setEditing(null)} className="rounded-lg border px-3 py-2 text-xs">Cancel</button></div>
           </form>}

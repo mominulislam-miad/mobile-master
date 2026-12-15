@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { RepairEstimatorClient } from "@/components/repair/RepairEstimatorClient";
 import { getRepairServices } from "@/lib/catalog";
 import { STORE_CONFIG } from "@/config/store";
+import { DataLoadError } from "@/components/ui/DataLoadError";
 
 export const metadata: Metadata = {
   title: `Mobile Repair & Phone Unlock | ${STORE_CONFIG.name}`,
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function RepairPage() {
-  const { services, isDemoMode } = await getRepairServices();
+  const { services, isDemoMode, error } = await getRepairServices();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
@@ -33,6 +34,7 @@ export default async function RepairPage() {
           Get help with display, battery, charging port, and motherboard/IC faults, or ask about country, FRP, and network unlocking. Estimates and turnaround are confirmed against your exact device.
         </p>
       </div>
+      {error&&<DataLoadError message={error} />}
       <div className="mb-8 grid gap-4 md:grid-cols-2">
         <section className="rounded-[16px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">01 · Mobile Repair</p>

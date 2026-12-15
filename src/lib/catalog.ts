@@ -6,6 +6,7 @@ import type {
 } from "@/types/store";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getSupabaseErrorMessage } from "@/lib/supabase/error-message";
 
 type ProductCategoryRow = { id: string; name: string; slug: string };
 type ProductVariantRow = { id:string; product_id:string; label:string; color:string|null; compatibility_tags:string[]; sku:string; price_bdt:number; compare_at_price_bdt:number|null; stock_quantity:number; active:boolean };
@@ -110,10 +111,24 @@ export function getAllCompatibilityTags(products: ProductWithDetails[]): string[
 export async function getRepairServices(): Promise<{
   services: RepairService[];
   isDemoMode: boolean;
+  error: string | null;
 }> {
-  if (!isSupabaseConfigured()) return { services: getDemoRepairServices(), isDemoMode: true };
-  const db = createSupabaseAdminClient();
-  const { data, error } = await db.from("repair_services").select("*").eq("active", true).order("device_brand").order("device_model");
-  if (error) throw new Error(`Could not load repair services: ${error.message}`);
-  return { services: (data ?? []).map((s) => ({ id:s.id, deviceBrand:s.device_brand, deviceModel:s.device_model, issueType:s.issue_type, estimatedPriceBdt:s.estimated_price_bdt, isQuoteAfterDiagnosis:s.is_quote_after_diagnosis, turnaroundTime:s.turnaround_time, warrantyDays:s.warranty_days, active:s.active })), isDemoMode:false };
+  if (!isSupabaseConfigured()) {
+    if (process.env.NODE_ENV === "production") {
+      const message="Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY.";
+      console.error("[repair] Repair services unavailable:",message);
+      return {services:[],isDemoMode:false,error:message};
+    }
+    return { services: getDemoRepairServices(), isDemoMode: true, error:null };
+  }
+  try {
+    const db = createSupabaseAdminClient();
+    const { data, error } = await db.from("repair_services").select("*").eq("active", true).order("device_brand").order("device_model");
+    if (error) throw error;
+    return { services: (data ?? []).map((s) => ({ id:s.id, deviceBrand:s.device_brand, deviceModel:s.device_model, issueType:s.issue_type, estimatedPriceBdt:s.estimated_price_bdt, isQuoteAfterDiagnosis:s.is_quote_after_diagnosis, turnaroundTime:s.turnaround_time, warrantyDays:s.warranty_days, active:s.active })), isDemoMode:false, error:null };
+  } catch(error) {
+    const message=getSupabaseErrorMessage(error);
+    console.error("[repair] Failed to load repair services:",message);
+    return {services:[],isDemoMode:false,error:message};
+  }
 }

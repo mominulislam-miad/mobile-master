@@ -1,15 +1,17 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { getAdminSession } from "@/lib/admin-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getSupabaseErrorMessage } from "@/lib/supabase/error-message";
 
 const productSchema = z.object({
   name: z.string().trim().min(2).max(120), brand: z.string().trim().min(1).max(60),
   categorySlug: z.string().trim().min(1), description: z.string().trim().max(500).default(""),
   compatibilityTags: z.array(z.string().trim().min(1)).default([]), warrantyText: z.string().trim().max(120).default(""),
   variantLabel: z.string().trim().min(1).max(80), sku: z.string().trim().min(2).max(40),
-  priceBdt: z.number().int().min(0), stockQuantity: z.number().int().min(0),
+  priceBdt: z.number().int().min(0).max(2147483647), stockQuantity: z.number().int().min(0).max(2147483647),
   imageUrl: z.string().trim().url().or(z.literal("")).default(""), published: z.boolean().default(true),
 });
 const patchSchema = z.object({
@@ -18,10 +20,10 @@ const patchSchema = z.object({
   description: z.string().trim().max(500).optional(), compatibilityTags: z.array(z.string().trim().min(1)).optional(),
   imageUrl: z.string().trim().url().or(z.literal("")).optional(), published: z.boolean().optional(),
   variantId: z.string().uuid().optional(), variantLabel: z.string().trim().min(1).max(80).optional(),
-  sku: z.string().trim().min(2).max(40).optional(), priceBdt: z.number().int().min(0).optional(), stockQuantity: z.number().int().min(0).optional(),
+  sku: z.string().trim().min(2).max(40).optional(), priceBdt: z.number().int().min(0).max(2147483647).optional(), stockQuantity: z.number().int().min(0).max(2147483647).optional(),
 });
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const dbError = (e: unknown) => e instanceof Error ? e.message : "Unknown database error";
+const dbError = getSupabaseErrorMessage;
 function refresh() { ["/", "/shop", "/admin/products"].forEach((p) => revalidatePath(p)); revalidatePath("/products/[slug]", "page"); }
 
 export async function GET() {
@@ -47,14 +49,18 @@ export async function POST(request: Request) {
     const parsed = productSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid product data" }, { status: 400 });
     const d = parsed.data, db = createSupabaseAdminClient();
-    const { data: cat, error: ce } = await db.from("categories").select("id").eq("slug", d.categorySlug).single();
+    const { data: cat, error: ce } = await db.from("categories").select("id").eq("slug", d.categorySlug).maybeSingle();
     if (ce) throw ce;
-    const slug = slugify(d.name);
+    if (!cat) return NextResponse.json({error:"Selected category is no longer available. Reload categories and try again."},{status:400});
+    const baseSlug = slugify(d.name) || "product";
+    const {data:slugMatch,error:slugError}=await db.from("products").select("id").eq("slug",baseSlug).maybeSingle();
+    if(slugError)throw slugError;
+    const slug=slugMatch?`${baseSlug}-${randomUUID().slice(0,8)}`:baseSlug;
     const { data: product, error: pe } = await db.from("products").insert({ category_id:cat.id,name:d.name,slug,brand:d.brand,description:d.description,compatibility_tags:d.compatibilityTags,warranty_text:d.warrantyText,published:d.published,featured:false }).select("id").single();
     if (pe) throw pe;
     const { data: variant, error: ve } = await db.from("product_variants").insert({product_id:product.id,label:d.variantLabel,compatibility_tags:d.compatibilityTags,sku:d.sku.toUpperCase(),price_bdt:d.priceBdt,stock_quantity:d.stockQuantity,active:true}).select("id").single();
     if (ve) { await db.from("products").delete().eq("id",product.id); throw ve; }
-    if (d.imageUrl) { const { error: ie } = await db.from("product_images").insert({product_id:product.id,variant_id:variant.id,storage_path:d.imageUrl,alt_text:d.name,sort_order:0}); if (ie) throw ie; }
+    if (d.imageUrl) { const { error: ie } = await db.from("product_images").insert({product_id:product.id,variant_id:variant.id,storage_path:d.imageUrl,alt_text:d.name,sort_order:0}); if (ie) { await db.from("products").delete().eq("id",product.id); throw ie; } }
     refresh();
     const response = await fetch(new URL("/api/admin/products", request.url), { headers:{cookie:request.headers.get("cookie") ?? ""}, cache:"no-store" });
     const result = await response.json();
@@ -69,12 +75,18 @@ export async function PATCH(request: Request) {
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid update" }, { status:400 });
     const d=parsed.data, db=createSupabaseAdminClient();
     const productUpdate: Record<string, unknown> = {};
-    if (d.name !== undefined) { productUpdate.name=d.name; productUpdate.slug=slugify(d.name); }
+    if (d.name !== undefined) {
+      productUpdate.name=d.name;
+      const baseSlug=slugify(d.name)||"product";
+      const {data:match,error}=await db.from("products").select("id").eq("slug",baseSlug).neq("id",d.productId).maybeSingle();
+      if(error)throw error;
+      productUpdate.slug=match?`${baseSlug}-${randomUUID().slice(0,8)}`:baseSlug;
+    }
     if (d.brand !== undefined) productUpdate.brand=d.brand;
     if (d.description !== undefined) productUpdate.description=d.description;
     if (d.compatibilityTags !== undefined) productUpdate.compatibility_tags=d.compatibilityTags;
     if (d.published !== undefined) productUpdate.published=d.published;
-    if (d.categorySlug !== undefined) { const {data:c,error}=await db.from("categories").select("id").eq("slug",d.categorySlug).single(); if(error) throw error; productUpdate.category_id=c.id; }
+    if (d.categorySlug !== undefined) { const {data:c,error}=await db.from("categories").select("id").eq("slug",d.categorySlug).maybeSingle(); if(error) throw error; if(!c)return NextResponse.json({error:"Selected category does not exist. Reload categories and try again."},{status:400}); productUpdate.category_id=c.id; }
     if(Object.keys(productUpdate).length){const {error}=await db.from("products").update(productUpdate).eq("id",d.productId);if(error)throw error;}
     if(d.variantId){const update:Record<string,unknown>={};if(d.variantLabel!==undefined)update.label=d.variantLabel;if(d.sku!==undefined)update.sku=d.sku.toUpperCase();if(d.priceBdt!==undefined)update.price_bdt=d.priceBdt;if(d.stockQuantity!==undefined)update.stock_quantity=d.stockQuantity;if(d.compatibilityTags!==undefined)update.compatibility_tags=d.compatibilityTags;if(Object.keys(update).length){const {error}=await db.from("product_variants").update(update).eq("id",d.variantId).eq("product_id",d.productId);if(error)throw error;}}
     if(d.imageUrl!==undefined){const {error:de}=await db.from("product_images").delete().eq("product_id",d.productId);if(de)throw de;if(d.imageUrl){const {error:ie}=await db.from("product_images").insert({product_id:d.productId,storage_path:d.imageUrl,alt_text:d.name ?? "Product",sort_order:0});if(ie)throw ie;}}

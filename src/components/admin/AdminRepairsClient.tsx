@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { STORE_CONFIG } from "@/config/store";
-import type { RepairBookingRecord, RepairStatus, RepairService } from "@/types/store";
+import type { RepairBookingRecord, RepairStatus, RepairService, RepairIssueType } from "@/types/store";
 
 const REPAIR_STATUSES: RepairStatus[] = [
   "received",
@@ -14,6 +14,7 @@ const REPAIR_STATUSES: RepairStatus[] = [
   "delivered",
   "cancelled",
 ];
+const REPAIR_ISSUES:RepairIssueType[]=["Display","Battery","Charging Port","Motherboard/IC","Water Damage","Other"];
 
 export function AdminRepairsClient({
   initialRepairs,
@@ -67,8 +68,8 @@ export function AdminRepairsClient({
         <form onSubmit={e=>void saveService(e)} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <input name="brand" required placeholder="Device / service name" aria-label="Device or service name" className="rounded-lg border px-3 py-2 text-sm" />
           <input name="model" required placeholder="Model" aria-label="Device model" className="rounded-lg border px-3 py-2 text-sm" />
-          <input name="issue" required placeholder="Repair / unlock service" aria-label="Service name" className="rounded-lg border px-3 py-2 text-sm" />
-          <input name="price" type="number" min="0" placeholder="Price BDT (blank = diagnosis)" aria-label="Price in BDT" className="rounded-lg border px-3 py-2 text-sm" />
+          <select name="issue" required defaultValue="Display" aria-label="Repair or unlock issue" className="rounded-lg border px-3 py-2 text-sm">{REPAIR_ISSUES.map(issue=><option key={issue} value={issue}>{issue}</option>)}</select>
+          <input name="price" type="number" min="0" max="2147483647" step="1" placeholder="Price BDT (blank = diagnosis)" aria-label="Price in BDT" className="rounded-lg border px-3 py-2 text-sm" />
           <input name="turnaround" required placeholder="Turnaround time" aria-label="Turnaround time" className="rounded-lg border px-3 py-2 text-sm" />
           <label className="inline-flex items-center gap-2 text-sm"><input name="quote" type="checkbox" /> Quote after diagnosis</label>
           <label className="inline-flex items-center gap-2 text-sm"><input name="active" type="checkbox" defaultChecked /> Active</label>
@@ -77,8 +78,8 @@ export function AdminRepairsClient({
         {services.map(s=><form key={s.id} onSubmit={e=>void saveService(e,s)} className="grid gap-2 border-t pt-3 sm:grid-cols-2 lg:grid-cols-5">
           <input name="brand" required defaultValue={s.deviceBrand} aria-label="Device or service name" className="rounded-lg border px-3 py-2 text-sm" />
           <input name="model" required defaultValue={s.deviceModel} aria-label="Device model" className="rounded-lg border px-3 py-2 text-sm" />
-          <input name="issue" required defaultValue={s.issueType} aria-label="Service name" className="rounded-lg border px-3 py-2 text-sm" />
-          <input name="price" type="number" min="0" defaultValue={s.estimatedPriceBdt??""} aria-label="Price in BDT" className="rounded-lg border px-3 py-2 text-sm" />
+          <select name="issue" required defaultValue={s.issueType} aria-label="Repair or unlock issue" className="rounded-lg border px-3 py-2 text-sm">{!REPAIR_ISSUES.includes(s.issueType)&&<option value={s.issueType}>{s.issueType}</option>}{REPAIR_ISSUES.map(issue=><option key={issue} value={issue}>{issue}</option>)}</select>
+          <input name="price" type="number" min="0" max="2147483647" step="1" defaultValue={s.estimatedPriceBdt??""} aria-label="Price in BDT" className="rounded-lg border px-3 py-2 text-sm" />
           <input name="turnaround" required defaultValue={s.turnaroundTime} aria-label="Turnaround time" className="rounded-lg border px-3 py-2 text-sm" />
           <label className="inline-flex items-center gap-2 text-sm"><input name="quote" type="checkbox" defaultChecked={s.isQuoteAfterDiagnosis} /> Quote after diagnosis</label>
           <label className="inline-flex items-center gap-2 text-sm"><input name="active" type="checkbox" defaultChecked={s.active} /> Active</label>
