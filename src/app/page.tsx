@@ -51,9 +51,7 @@ export default async function HomePage() {
       <section className="border-b border-[var(--border-crisp)] bg-[var(--bg-surface)]">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:items-center lg:px-8 lg:py-20">
           <div className="space-y-5 lg:col-span-7">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Bangladesh • Currency: {STORE_CONFIG.currency} ({STORE_CONFIG.currencySymbol}) • Guest Checkout & COD
-            </p>
+            
             <h1 className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-5xl">
               Mobile Repair, Phone Unlock & Accessories
             </h1>
