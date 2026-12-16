@@ -10,7 +10,7 @@ import type { DeliveryArea } from "@/types/store";
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, subtotalBdt, hydrated, clearCart } = useCart();
+  const { items, subtotalBdt, hydrated, clearCart, removeItem } = useCart();
 
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -20,6 +20,7 @@ export default function CheckoutPage() {
   const [customerNote, setCustomerNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [unavailableVariantIds,setUnavailableVariantIds]=useState<string[]>([]);
 
   const deliveryFee = DELIVERY_FEES_BDT[deliveryArea];
   const grandTotal = subtotalBdt + deliveryFee;
@@ -27,6 +28,7 @@ export default function CheckoutPage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMsg(null);
+    setUnavailableVariantIds([]);
     setSubmitting(true);
 
     try {
@@ -51,9 +53,11 @@ export default function CheckoutPage() {
         orderNumber?: string;
         grandTotalBdt?: number;
         error?: string;
+        unavailableVariantIds?: string[];
       };
 
       if (!response.ok || !data.orderNumber) {
+        setUnavailableVariantIds(data.unavailableVariantIds??[]);
         setErrorMsg(
           data.error ?? "Unable to place order. Please review your details."
         );
@@ -239,6 +243,7 @@ export default function CheckoutPage() {
               className="rounded-[10px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--status-danger-text)]"
             >
               {errorMsg}
+              {unavailableVariantIds.length>0&&<button type="button" onClick={()=>{unavailableVariantIds.forEach(removeItem);setUnavailableVariantIds([]);setErrorMsg(null);}} className="mt-2 block font-semibold underline">Clear unavailable items from cart</button>}
             </div>
           )}
 

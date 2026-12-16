@@ -31,6 +31,7 @@ export async function POST(request: Request) {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     const configured = Boolean(supabaseUrl && supabaseAnonKey);
+    if(!configured&&process.env.NODE_ENV==="production")return NextResponse.json({error:"Repair booking is unavailable because the Supabase URL or public key is not configured."},{status:503});
 
     if (customerName.length < 2 || customerName.length > 100) {
       return NextResponse.json(

@@ -120,6 +120,7 @@ create table if not exists public.product_images (
   product_id uuid not null references public.products (id) on delete cascade,
   variant_id uuid references public.product_variants (id) on delete set null,
   storage_path text not null,
+  image_url text,
   alt_text text not null default '',
   sort_order integer not null default 0
 );

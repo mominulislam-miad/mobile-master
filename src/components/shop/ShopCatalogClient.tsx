@@ -5,6 +5,7 @@ import Link from "next/link";
 import { RotateCcw, Search } from "lucide-react";
 import { STORE_CONFIG } from "@/config/store";
 import type { Category, ProductWithDetails } from "@/types/store";
+import { ProductImage } from "@/components/ui/ProductImage";
 
 interface ShopCatalogClientProps {
   categories: Category[];
@@ -242,9 +243,7 @@ export function ShopCatalogClient({
                     href={`/products/${product.slug}`}
                     className="block aspect-[4/3] overflow-hidden rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-page)]"
                   >
-                    <div className="flex h-full w-full items-center justify-center px-3 text-center text-xs font-medium text-[var(--text-secondary)]">
-                      {product.categoryName} • {product.brand}
-                    </div>
+                    <ProductImage src={product.images[0]?.imageUrl??product.images[0]?.storagePath} alt={product.images[0]?.altText||product.name} className="h-full w-full" fallbackText="Product image" />
                   </Link>
 
                   <Link href={`/products/${product.slug}`} className="block">

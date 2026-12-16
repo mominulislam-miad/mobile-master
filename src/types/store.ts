@@ -25,6 +25,7 @@ export interface ProductImage {
   productId: string;
   variantId: string | null;
   storagePath: string;
+  imageUrl: string | null;
   altText: string;
   sortOrder: number;
 }
@@ -130,6 +131,7 @@ export interface CartItem {
   productId: string;
   productSlug: string;
   productName: string;
+  imageUrl?: string | null;
   variantLabel: string;
   sku: string;
   priceBdt: number;

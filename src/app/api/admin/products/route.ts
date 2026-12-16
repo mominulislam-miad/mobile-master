@@ -12,13 +12,13 @@ const productSchema = z.object({
   compatibilityTags: z.array(z.string().trim().min(1)).default([]), warrantyText: z.string().trim().max(120).default(""),
   variantLabel: z.string().trim().min(1).max(80), sku: z.string().trim().min(2).max(40),
   priceBdt: z.number().int().min(0).max(2147483647), stockQuantity: z.number().int().min(0).max(2147483647),
-  imageUrl: z.string().trim().url().or(z.literal("")).default(""), published: z.boolean().default(true),
+  imageUrl: z.string().trim().url().refine((value)=>value.startsWith("https://"),"Image URL must use HTTPS.").or(z.literal("")).default(""), published: z.boolean().default(true),
 });
 const patchSchema = z.object({
   productId: z.string().uuid(), name: z.string().trim().min(2).max(120).optional(),
   brand: z.string().trim().min(1).max(60).optional(), categorySlug: z.string().trim().min(1).optional(),
   description: z.string().trim().max(500).optional(), compatibilityTags: z.array(z.string().trim().min(1)).optional(),
-  imageUrl: z.string().trim().url().or(z.literal("")).optional(), published: z.boolean().optional(),
+  imageUrl: z.string().trim().url().refine((value)=>value.startsWith("https://"),"Image URL must use HTTPS.").or(z.literal("")).optional(), published: z.boolean().optional(),
   variantId: z.string().uuid().optional(), variantLabel: z.string().trim().min(1).max(80).optional(),
   sku: z.string().trim().min(2).max(40).optional(), priceBdt: z.number().int().min(0).max(2147483647).optional(), stockQuantity: z.number().int().min(0).max(2147483647).optional(),
 });
@@ -37,7 +37,7 @@ export async function GET() {
     if (ce) throw ce; if (pe) throw pe;
     const products = (rows ?? []).map((p) => {
       const cat = Array.isArray(p.categories) ? p.categories[0] : p.categories;
-      return { id:p.id, categoryId:p.category_id, categorySlug:cat?.slug ?? "", categoryName:cat?.name ?? "", name:p.name, slug:p.slug, brand:p.brand, description:p.description ?? "", compatibilityTags:p.compatibility_tags ?? [], warrantyText:p.warranty_text ?? "", published:p.published, featured:p.featured, variants:(p.product_variants ?? []).map((v: Record<string, unknown>)=>({id:v.id,productId:v.product_id,label:v.label,color:v.color,compatibilityTags:v.compatibility_tags,sku:v.sku,priceBdt:v.price_bdt,compareAtPriceBdt:v.compare_at_price_bdt,stockQuantity:v.stock_quantity,active:v.active})), images:(p.product_images ?? []).map((i: Record<string, unknown>)=>({id:i.id,productId:i.product_id,variantId:i.variant_id,storagePath:i.storage_path,altText:i.alt_text,sortOrder:i.sort_order}))};
+      return { id:p.id, categoryId:p.category_id, categorySlug:cat?.slug ?? "", categoryName:cat?.name ?? "", name:p.name, slug:p.slug, brand:p.brand, description:p.description ?? "", compatibilityTags:p.compatibility_tags ?? [], warrantyText:p.warranty_text ?? "", published:p.published, featured:p.featured, variants:(p.product_variants ?? []).map((v: Record<string, unknown>)=>({id:v.id,productId:v.product_id,label:v.label,color:v.color,compatibilityTags:v.compatibility_tags,sku:v.sku,priceBdt:v.price_bdt,compareAtPriceBdt:v.compare_at_price_bdt,stockQuantity:v.stock_quantity,active:v.active})), images:(p.product_images ?? []).map((i: Record<string, unknown>)=>({id:i.id,productId:i.product_id,variantId:i.variant_id,storagePath:i.storage_path,imageUrl:i.image_url??(typeof i.storage_path==="string"&&i.storage_path.startsWith("https://")?i.storage_path:null),altText:i.alt_text,sortOrder:i.sort_order}))};
     });
     return NextResponse.json({ products, categories: (categories ?? []).map(c=>({id:c.id,name:c.name,slug:c.slug,description:c.description,sortOrder:c.sort_order,active:c.active})) });
   } catch (e) { return NextResponse.json({ error: dbError(e) }, { status: 500 }); }
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     if (pe) throw pe;
     const { data: variant, error: ve } = await db.from("product_variants").insert({product_id:product.id,label:d.variantLabel,compatibility_tags:d.compatibilityTags,sku:d.sku.toUpperCase(),price_bdt:d.priceBdt,stock_quantity:d.stockQuantity,active:true}).select("id").single();
     if (ve) { await db.from("products").delete().eq("id",product.id); throw ve; }
-    if (d.imageUrl) { const { error: ie } = await db.from("product_images").insert({product_id:product.id,variant_id:variant.id,storage_path:d.imageUrl,alt_text:d.name,sort_order:0}); if (ie) { await db.from("products").delete().eq("id",product.id); throw ie; } }
+    if (d.imageUrl) { const { error: ie } = await db.from("product_images").insert({product_id:product.id,variant_id:variant.id,storage_path:d.imageUrl,image_url:d.imageUrl,alt_text:d.name,sort_order:0}); if (ie) { await db.from("products").delete().eq("id",product.id); throw ie; } }
     refresh();
     const response = await fetch(new URL("/api/admin/products", request.url), { headers:{cookie:request.headers.get("cookie") ?? ""}, cache:"no-store" });
     const result = await response.json();
@@ -89,7 +89,17 @@ export async function PATCH(request: Request) {
     if (d.categorySlug !== undefined) { const {data:c,error}=await db.from("categories").select("id").eq("slug",d.categorySlug).maybeSingle(); if(error) throw error; if(!c)return NextResponse.json({error:"Selected category does not exist. Reload categories and try again."},{status:400}); productUpdate.category_id=c.id; }
     if(Object.keys(productUpdate).length){const {error}=await db.from("products").update(productUpdate).eq("id",d.productId);if(error)throw error;}
     if(d.variantId){const update:Record<string,unknown>={};if(d.variantLabel!==undefined)update.label=d.variantLabel;if(d.sku!==undefined)update.sku=d.sku.toUpperCase();if(d.priceBdt!==undefined)update.price_bdt=d.priceBdt;if(d.stockQuantity!==undefined)update.stock_quantity=d.stockQuantity;if(d.compatibilityTags!==undefined)update.compatibility_tags=d.compatibilityTags;if(Object.keys(update).length){const {error}=await db.from("product_variants").update(update).eq("id",d.variantId).eq("product_id",d.productId);if(error)throw error;}}
-    if(d.imageUrl!==undefined){const {error:de}=await db.from("product_images").delete().eq("product_id",d.productId);if(de)throw de;if(d.imageUrl){const {error:ie}=await db.from("product_images").insert({product_id:d.productId,storage_path:d.imageUrl,alt_text:d.name ?? "Product",sort_order:0});if(ie)throw ie;}}
+    if(d.imageUrl!==undefined){
+      const {data:existingImages,error:imageQueryError}=await db.from("product_images").select("id,image_url,storage_path").eq("product_id",d.productId);
+      if(imageQueryError)throw imageQueryError;
+      const managedImages=(existingImages??[]).filter(image=>Boolean(image.image_url)||(typeof image.storage_path==="string"&&image.storage_path.startsWith("https://")));
+      if(d.imageUrl){
+        const [primary,...duplicates]=managedImages;
+        if(primary){const {error:imageUpdateError}=await db.from("product_images").update({storage_path:d.imageUrl,image_url:d.imageUrl,alt_text:d.name??"Product"}).eq("id",primary.id);if(imageUpdateError)throw imageUpdateError;}
+        else {const {error:imageInsertError}=await db.from("product_images").insert({product_id:d.productId,storage_path:d.imageUrl,image_url:d.imageUrl,alt_text:d.name??"Product",sort_order:0});if(imageInsertError)throw imageInsertError;}
+        if(duplicates.length){const {error:duplicateDeleteError}=await db.from("product_images").delete().in("id",duplicates.map(image=>image.id));if(duplicateDeleteError)throw duplicateDeleteError;}
+      }else if(managedImages.length){const {error:imageDeleteError}=await db.from("product_images").delete().in("id",managedImages.map(image=>image.id));if(imageDeleteError)throw imageDeleteError;}
+    }
     refresh(); return NextResponse.json({ success:true });
   } catch(e){return NextResponse.json({error:dbError(e)},{status:500});}
 }

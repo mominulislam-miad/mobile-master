@@ -6,6 +6,7 @@ import { CheckCircle2, ShieldCheck, Truck } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { STORE_CONFIG } from "@/config/store";
 import type { ProductWithDetails } from "@/types/store";
+import { ProductImage } from "@/components/ui/ProductImage";
 
 interface ProductDetailClientProps {
   product: ProductWithDetails;
@@ -43,6 +44,7 @@ export function ProductDetailClient({
       variantLabel: selectedVariant.label,
       sku: selectedVariant.sku,
       priceBdt: selectedVariant.priceBdt,
+      imageUrl: activeImage?.imageUrl??activeImage?.storagePath??null,
       maxStock: selectedVariant.stockQuantity,
     });
     if (res.ok) {
@@ -55,16 +57,7 @@ export function ProductDetailClient({
     <div className="grid gap-8 lg:grid-cols-12">
       {/* Left: Image Gallery */}
       <div className="space-y-3 lg:col-span-6">
-        <div className="flex aspect-square items-center justify-center rounded-[16px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] p-6 text-center">
-          <div>
-            <p className="text-sm font-semibold text-[var(--text-primary)]">
-              {activeImage ? activeImage.altText : product.name}
-            </p>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              {product.categoryName} • {product.brand}
-            </p>
-          </div>
-        </div>
+        <ProductImage src={activeImage?.imageUrl??activeImage?.storagePath} alt={activeImage?.altText||product.name} className="aspect-square w-full rounded-[16px] border border-[var(--border-crisp)] bg-[var(--bg-surface)]" fallbackText={product.name} />
 
         {images.length > 1 && (
           <div className="flex gap-2">
@@ -75,11 +68,11 @@ export function ProductDetailClient({
                 onClick={() => setSelectedImageIndex(idx)}
                 className={
                   idx === selectedImageIndex
-                    ? "flex h-16 w-16 items-center justify-center rounded-[10px] border-2 border-[var(--accent)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-primary)]"
-                    : "flex h-16 w-16 items-center justify-center rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-secondary)]"
+                    ? "h-16 w-16 rounded-[10px] border-2 border-[var(--accent)] bg-[var(--bg-surface)]"
+                    : "h-16 w-16 rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-surface)]"
                 }
               >
-                {idx + 1}
+                <ProductImage src={img.imageUrl??img.storagePath} alt={img.altText||`${product.name} image ${idx+1}`} className="h-full w-full rounded-[8px]" fallbackText="" />
               </button>
             ))}
           </div>

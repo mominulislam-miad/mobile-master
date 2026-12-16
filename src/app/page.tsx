@@ -12,16 +12,11 @@ import {
   Wrench,
 } from "lucide-react";
 import { STORE_CONFIG } from "@/config/store";
+import { getPublishedProducts } from "@/lib/catalog";
+import type { ProductWithDetails } from "@/types/store";
+import { ProductImage } from "@/components/ui/ProductImage";
 
 /** Starter catalogue preview; availability and price must be confirmed with the shop. */
-const STARTER_ACCESSORIES = [
-  { id: "starter-charger", title: "20W USB-C PD Wall Charger", category: "Chargers & Cables", compatibility: "USB-C phones / iPhone 15 / Samsung", priceBdt: 850, inStock: true },
-  { id: "starter-cable", title: "USB-C to USB-C Braided Cable", category: "Chargers & Cables", compatibility: "USB-C phones and tablets", priceBdt: 250, inStock: true },
-  { id: "starter-case", title: "Clear Protective Phone Case", category: "Cases & Protectors", compatibility: "iPhone 13 (model-specific fit)", priceBdt: 350, inStock: true },
-  { id: "starter-glass", title: "Tempered Glass Screen Protector", category: "Cases & Protectors", compatibility: "Samsung Galaxy A-series", priceBdt: 180, inStock: true },
-  { id: "starter-audio", title: "USB-C Wired Earphones", category: "Audio & Earbuds", compatibility: "USB-C audio supported devices", priceBdt: 450, inStock: true },
-] as const;
-
 const REPAIR_ISSUES = [
   { label: "Display / Screen", icon: Smartphone, note: "Cracked glass, touch, or lines" },
   { label: "Battery", icon: BatteryCharging, note: "Fast drain or swollen battery" },
@@ -39,7 +34,17 @@ const COMPATIBILITY_PILLS = [
   "Universal",
 ] as const;
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  let featuredProducts:ProductWithDetails[]=[];
+  try {
+    const {products}=await getPublishedProducts();
+    const featured=products.filter(product=>product.featured);
+    featuredProducts=(featured.length?featured:products).slice(0,4);
+  } catch(error) {
+    console.error("[home] Failed to load featured products:",error);
+  }
   return (
     <div className="flex flex-col">
       {/* 1. Hero Section: Dual-Focus (Repair Booking + Shop Accessories) */}
@@ -159,7 +164,7 @@ export default function HomePage() {
               Featured Accessories
             </h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Starter catalogue preview. Confirm current availability and price with the shop.
+              Browse currently published accessories and their live prices.
             </p>
           </div>
           <Link
@@ -190,54 +195,54 @@ export default function HomePage() {
 
         {/* Clean 4-column Accessory Grid */}
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STARTER_ACCESSORIES.map((item) => (
+          {featuredProducts.map((item) => {
+            const price=Math.min(...item.variants.filter(v=>v.active).map(v=>v.priceBdt));
+            const inStock=item.variants.some(v=>v.active&&v.stockQuantity>0);
+            return (
             <article
               key={item.id}
               className="flex flex-col justify-between rounded-[16px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] p-4"
             >
               <div>
-                {/* Neutral 4:3 Image Placeholder */}
-                <div className="flex aspect-[4/3] items-center justify-center rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-page)] text-xs font-medium text-[var(--text-secondary)]">
-                  {item.category}
-                </div>
+                <Link href={`/products/${item.slug}`} className="block aspect-[4/3] overflow-hidden rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-page)]">
+                  <ProductImage src={item.images[0]?.imageUrl??item.images[0]?.storagePath} alt={item.images[0]?.altText||item.name} className="h-full w-full" fallbackText="Product image" />
+                </Link>
 
                 <h3 className="mt-3.5 text-base font-semibold leading-snug text-[var(--text-primary)]">
-                  {item.title}
+                  <Link href={`/products/${item.slug}`} className="hover:text-[var(--accent)]">{item.name}</Link>
                 </h3>
 
                 <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
-                  Fits: {item.compatibility}
+                  Fits: {item.compatibilityTags.slice(0,3).join(", ")}
                 </p>
               </div>
 
               <div className="mt-4 flex items-center justify-between border-t border-[var(--border-crisp)] pt-3">
                 <div>
                   <p className="tabular-nums text-base font-semibold text-[var(--text-primary)]">
-                    {STORE_CONFIG.currencySymbol} {item.priceBdt.toLocaleString("en-BD")}
+                    {Number.isFinite(price)?`${STORE_CONFIG.currencySymbol} ${price.toLocaleString("en-BD")}`:"Contact for price"}
                   </p>
                   <p
                     className={
-                      item.inStock
+                      inStock
                         ? "text-xs font-medium text-[var(--status-success-text)]"
                         : "text-xs font-medium text-[var(--text-secondary)]"
                     }
                   >
-                    {item.inStock ? "In Stock" : "Out of Stock"}
+                    {inStock ? "In Stock" : "Out of Stock"}
                   </p>
                 </div>
 
-                <a
-                  href={STORE_CONFIG.whatsappUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Ask about ${item.title} on WhatsApp`}
+                <Link
+                  href={`/products/${item.slug}`}
+                  aria-label={`View ${item.name}`}
                   className="rounded-[10px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-page)]"
                 >
-                  Ask on WhatsApp
-                </a>
+                  View Details
+                </Link>
               </div>
             </article>
-          ))}
+          );})}
         </div>
       </section>
 

@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
 import { STORE_CONFIG } from "@/config/store";
 import type { Category, ProductWithDetails } from "@/types/store";
+import { ProductImage } from "@/components/ui/ProductImage";
 
 interface AdminProductsClientProps {
   initialProducts: ProductWithDetails[];
@@ -32,6 +33,7 @@ export function AdminProductsClient({
   const [imageUrl, setImageUrl] = useState("");
   const [published, setPublished] = useState(true);
   const [editing, setEditing] = useState<ProductWithDetails | null>(null);
+  const [editingImageUrl,setEditingImageUrl]=useState("");
 
   async function handleCreateProduct(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -146,7 +148,7 @@ export function AdminProductsClient({
     const payload={productId:editing.id,name:String(form.get("name")),brand:String(form.get("brand")),categorySlug:String(form.get("categorySlug")),description:String(form.get("description")),compatibilityTags:String(form.get("tags")).split(",").map(x=>x.trim()).filter(Boolean),imageUrl:String(form.get("imageUrl")),published:form.get("published")==="on",...(firstVariant?{variantId:firstVariant.id,variantLabel:String(form.get("variantLabel")??firstVariant.label),sku:String(form.get("sku")??firstVariant.sku),...(parsedPrice!==undefined?{priceBdt:parsedPrice}:{}),...(parsedStock!==undefined?{stockQuantity:parsedStock}:{})}:{})};
     const res=await fetch("/api/admin/products",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await res.json();
     if(!res.ok){setFeedback(data.error??"Could not save product.");return;}
-    setProducts(prev=>prev.map(p=>p.id===editing.id?{...p,name:payload.name,brand:payload.brand,description:payload.description,compatibilityTags:payload.compatibilityTags,published:payload.published,categorySlug:payload.categorySlug,variants:p.variants.map((v,i)=>i? v:{...v,...(firstVariant?{label:payload.variantLabel,sku:payload.sku,priceBdt:payload.priceBdt,stockQuantity:payload.stockQuantity}:{})})}:p));setEditing(null);setFeedback("Product updated.");router.refresh();
+    setProducts(prev=>prev.map(p=>p.id===editing.id?{...p,name:payload.name,brand:payload.brand,description:payload.description,compatibilityTags:payload.compatibilityTags,published:payload.published,categorySlug:payload.categorySlug,images:payload.imageUrl?[{id:p.images[0]?.id??`product-image-${p.id}`,productId:p.id,variantId:null,storagePath:payload.imageUrl,imageUrl:payload.imageUrl,altText:payload.name,sortOrder:0}]:[],variants:p.variants.map((v,i)=>i? v:{...v,...(firstVariant?{label:payload.variantLabel,sku:payload.sku,priceBdt:payload.priceBdt,stockQuantity:payload.stockQuantity}:{})})}:p));setEditing(null);setFeedback("Product updated.");router.refresh();
   }
   async function deleteProduct(product:ProductWithDetails){
     const res=await fetch(`/api/admin/products?id=${encodeURIComponent(product.id)}`,{method:"DELETE"});const data=await res.json();if(!res.ok){setFeedback(data.error??"Could not delete product.");return;}setProducts(prev=>data.archived?prev.map(p=>p.id===product.id?{...p,published:false}:p):prev.filter(p=>p.id!==product.id));setFeedback(data.message??"Product deleted.");router.refresh();
@@ -179,7 +181,11 @@ export function AdminProductsClient({
             maxLength={500}
             className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-2 text-sm"
           />
-          <input type="url" placeholder="Image URL (optional)" value={imageUrl} onChange={e=>setImageUrl(e.target.value)} className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-2 text-sm" />
+          <div className="space-y-2">
+            <label htmlFor="new-product-image-url" className="block text-xs font-medium">Image URL (optional)</label>
+            <input id="new-product-image-url" type="url" placeholder="https://..." value={imageUrl} onChange={e=>setImageUrl(e.target.value)} className="w-full rounded-[10px] border border-[var(--border-crisp)] px-3 py-2 text-sm" />
+            {imageUrl.trim()&&<ProductImage key={imageUrl} src={imageUrl.trim()} alt={name||"New product image preview"} className="h-24 w-24 rounded-[10px] border border-[var(--border-crisp)]" fallbackText="Preview unavailable. Use a working HTTPS image URL." />}
+          </div>
           <input
             type="text"
             required
@@ -284,7 +290,7 @@ export function AdminProductsClient({
               >
                 {product.published ? "Published (Archive)" : "Archived (Publish)"}
               </button>
-              <button type="button" onClick={()=>setEditing(product)} className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-1.5 text-xs">Edit</button>
+              <button type="button" onClick={()=>{setEditing(product);setEditingImageUrl(product.images[0]?.imageUrl??(product.images[0]?.storagePath.startsWith("https://")?product.images[0].storagePath:""));}} className="rounded-[10px] border border-[var(--border-crisp)] px-3 py-1.5 text-xs">Edit</button>
               <button type="button" onClick={()=>void deleteProduct(product)} className="rounded-[10px] border border-[var(--status-danger-border)] px-3 py-1.5 text-xs text-[var(--status-danger-text)]">Delete</button>
             </div>
 
@@ -352,7 +358,11 @@ export function AdminProductsClient({
             <select name="categorySlug" defaultValue={product.categorySlug} aria-label="Category" className="rounded-lg border px-3 py-2 text-sm">{categories.map(c=><option key={c.id} value={c.slug}>{c.name}</option>)}</select>
             <input name="tags" defaultValue={product.compatibilityTags.join(", ")} aria-label="Compatibility" className="rounded-lg border px-3 py-2 text-sm" />
             <textarea name="description" defaultValue={product.description} aria-label="Description" className="rounded-lg border px-3 py-2 text-sm" />
-            <input name="imageUrl" defaultValue={product.images[0]?.storagePath.startsWith("http")?product.images[0].storagePath:""} aria-label="Image URL" className="rounded-lg border px-3 py-2 text-sm" />
+            <div className="space-y-2">
+              <label htmlFor={`edit-product-image-${product.id}`} className="block text-xs font-medium">Image URL (optional)</label>
+              <input id={`edit-product-image-${product.id}`} name="imageUrl" type="url" value={editingImageUrl} onChange={e=>setEditingImageUrl(e.target.value)} aria-label="Image URL" placeholder="https://..." className="w-full rounded-lg border px-3 py-2 text-sm" />
+              {(editing?.id===product.id)&&editingImageUrl.trim()&&<ProductImage key={editingImageUrl} src={editingImageUrl.trim()} alt={`${product.name} image preview`} className="h-24 w-24 rounded-[10px] border border-[var(--border-crisp)]" fallbackText="Preview unavailable. Use a working HTTPS image URL." />}
+            </div>
             {product.variants[0] && <><input name="variantLabel" defaultValue={product.variants[0].label} aria-label="Variant" className="rounded-lg border px-3 py-2 text-sm" /><input name="sku" defaultValue={product.variants[0].sku} aria-label="SKU" className="rounded-lg border px-3 py-2 text-sm" /><input name="priceBdt" required type="number" min="0" max="2147483647" defaultValue={product.variants[0].priceBdt} aria-label="Price BDT" className="rounded-lg border px-3 py-2 text-sm" /><input name="stockQuantity" required type="number" min="0" max="2147483647" defaultValue={product.variants[0].stockQuantity} aria-label="Stock" className="rounded-lg border px-3 py-2 text-sm" /></>}
             <label className="inline-flex items-center gap-2 text-sm"><input name="published" type="checkbox" defaultChecked={product.published} /> Published</label>
             <div className="flex gap-2"><button className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs text-white">Save</button><button type="button" onClick={()=>setEditing(null)} className="rounded-lg border px-3 py-2 text-xs">Cancel</button></div>

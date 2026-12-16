@@ -1,14 +1,13 @@
 import { z } from "zod";
 
 export function normalizeBdPhone(raw: string): string {
-  const digits = raw.replace(/[\s-]/g, "").trim();
-  if (digits.startsWith("+880")) {
-    return `0${digits.slice(4)}`;
-  }
-  if (digits.startsWith("880")) {
-    return `0${digits.slice(3)}`;
-  }
-  return digits;
+  const digits = raw.replace(/\D/g, "");
+  const national = digits.startsWith("880")
+    ? digits.slice(3)
+    : digits.startsWith("0")
+      ? digits.slice(1)
+      : digits;
+  return national.length >= 10 ? `0${national.slice(-10)}` : digits;
 }
 
 export const bdPhoneSchema = z
@@ -56,7 +55,8 @@ export const trackLookupSchema = z.object({
     .string()
     .trim()
     .min(4, "Enter a valid Order or Repair Ticket number.")
-    .max(40),
+    .max(40)
+    .regex(/^[a-zA-Z0-9-]+$/, "Reference number can contain only letters, numbers, and hyphens."),
   phone: bdPhoneSchema,
 });
 

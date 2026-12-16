@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { STORE_CONFIG } from "@/config/store";
+import { ProductImage } from "@/components/ui/ProductImage";
 
 export default function CartPage() {
   const { items, subtotalBdt, hydrated, updateQuantity, removeItem } = useCart();
@@ -52,7 +53,11 @@ export default function CartPage() {
                 key={item.variantId}
                 className="flex flex-col justify-between gap-4 rounded-[16px] border border-[var(--border-crisp)] bg-[var(--bg-surface)] p-4 sm:flex-row sm:items-center"
               >
-                <div>
+                <div className="flex min-w-0 items-center gap-3">
+                  <Link href={`/products/${item.productSlug}`} aria-label={`View ${item.productName}`}>
+                    <ProductImage src={item.imageUrl} alt={item.productName} className="h-20 w-20 shrink-0 rounded-[10px] border border-[var(--border-crisp)]" fallbackText="Product" />
+                  </Link>
+                  <div className="min-w-0">
                   <Link
                     href={`/products/${item.productSlug}`}
                     className="text-base font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
@@ -66,6 +71,7 @@ export default function CartPage() {
                     {STORE_CONFIG.currencySymbol}{" "}
                     {item.priceBdt.toLocaleString("en-BD")}
                   </p>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-3">
